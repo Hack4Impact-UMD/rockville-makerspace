@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { trpc } from "@frontend/lib/trpc.ts";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useRef } from "react";
 import { Dropdown } from "@frontend/components/ui/Dropdown.tsx";
@@ -8,6 +10,7 @@ import type { PurposeId } from "@frontend/lib/purposes.ts";
 interface AdditionalInfoSearch {
   /** `?allFields=true` shows the extra fields. */
   allFields?: boolean;
+  personId?: string;
   purposes?: PurposeId[];
 }
 
@@ -20,6 +23,13 @@ const YES_NO = ["Yes", "No"];
 export const Route = createFileRoute("/_member-check-in/additional-info")({
   staticData: { backTo: "/check-in-purpose" },
   validateSearch: (search: Record<string, unknown>): AdditionalInfoSearch => ({
+    personId:
+      typeof search.personId === "string" &&
+      search.personId.length > 0 &&
+      search.personId.length <= 200 &&
+      !search.personId.includes("/")
+        ? search.personId
+        : undefined,
     allFields:
       search.allFields === true || search.allFields === "true"
         ? true
@@ -35,7 +45,13 @@ export const Route = createFileRoute("/_member-check-in/additional-info")({
 function AdditionalInfo() {
   const navigate = useNavigate();
 
-  const { allFields, purposes = [] } = Route.useSearch();
+  const { allFields, purposes = [], personId } = Route.useSearch();
+  const member = useQuery(
+    trpc.lookup.member.queryOptions(
+      { personId: personId ?? "" },
+      { enabled: !!personId },
+    ),
+  );
   const isEvent = purposes.includes("event");
   const isVolunteering = purposes.includes("volunteering");
 
@@ -43,7 +59,8 @@ function AdditionalInfo() {
   const [event, setEvent] = useState("");
   const [isInstructor, setIsInstructor] = useState("");
   const [volunteerFor, setVolunteerFor] = useState("");
-  const [fullName, setFullName] = useState("");
+  const [enteredName, setEnteredName] = useState<string | null>(null);
+  const fullName = enteredName ?? member.data?.fullName ?? "";
   const [address, setAddress] = useState("");
   const [showSkipConfirm, setShowSkipConfirm] = useState(false);
   const addressRef = useRef<HTMLInputElement>(null);
@@ -52,6 +69,7 @@ function AdditionalInfo() {
   const groupSizeValid = Number.isInteger(groupSizeNum) && groupSizeNum >= 1;
 
   const canContinue =
+    (!personId || !!member.data) &&
     groupSizeValid &&
     fullName.trim() !== "" &&
     (!isEvent || (event !== "" && isInstructor !== "")) &&
@@ -74,6 +92,11 @@ function AdditionalInfo() {
         Your answers help us secure grants for the makerspace!
       </p>
 
+      {personId && (member.isError || member.data === null) && (
+        <p role="alert">
+          We couldn&apos;t load your membership. Please go back and scan again.
+        </p>
+      )}
       <div className="flex flex-col gap-[10px]">
         <label htmlFor="group-size" className="text-[32px] font-[500]">
           How many people total are in your group?
@@ -136,7 +159,7 @@ function AdditionalInfo() {
           required
           placeholder='ex. "Bruce Wayne"'
           value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
+          onChange={(e) => setEnteredName(e.target.value)}
           className="w-[720px] h-[64px] rounded-md bg-[#F0F0F0] px-[20px] py-3 text-[28px] text-[#0B7285] font-[500] placeholder:text-[#0B7285]"
         />
         <span className="text-[20px] font-[400]">Required</span>

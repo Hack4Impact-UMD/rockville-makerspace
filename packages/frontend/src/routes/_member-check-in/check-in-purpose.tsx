@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { trpc } from "@frontend/lib/trpc.ts";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -11,6 +13,15 @@ import type { PurposeId } from "@frontend/lib/purposes.ts";
 
 export const Route = createFileRoute("/_member-check-in/check-in-purpose")({
   staticData: { backTo: "/member-search" },
+  validateSearch: (search: Record<string, unknown>): { personId?: string } => ({
+    personId:
+      typeof search.personId === "string" &&
+      search.personId.length > 0 &&
+      search.personId.length <= 200 &&
+      !search.personId.includes("/")
+        ? search.personId
+        : undefined,
+  }),
   component: CheckInPurpose,
 });
 
@@ -34,6 +45,13 @@ const PURPOSES: { id: PurposeId; title: string; icon: ReactNode }[] = [
 
 function CheckInPurpose() {
   const navigate = useNavigate();
+  const { personId } = Route.useSearch();
+  const member = useQuery(
+    trpc.lookup.member.queryOptions(
+      { personId: personId ?? "" },
+      { enabled: !!personId },
+    ),
+  );
   const [selected, setSelected] = useState<PurposeId[]>([]);
 
   const toggle = (id: PurposeId) =>
@@ -50,6 +68,18 @@ function CheckInPurpose() {
         Tap to select one or more reasons why you&apos;re visiting. You can
         update this later.
       </p>
+      {personId && (
+        <p
+          role={member.isError || member.data === null ? "alert" : "status"}
+          className="mt-4 text-xl"
+        >
+          {member.isPending
+            ? "Loading your membership…"
+            : member.isError || !member.data
+              ? "We couldn't find your membership. Go back and scan again or search by name."
+              : `Checking in ${member.data.fullName}`}
+        </p>
+      )}
       <ChoiceCardGroup className="mt-6">
         {PURPOSES.map(({ id, title, icon }) => (
           <ChoiceCard
@@ -67,12 +97,12 @@ function CheckInPurpose() {
         {/* TODO: remove the className overrides once Button's variant/size styles are filled in. */}
         <Button
           size="lg"
-          disabled={selected.length === 0}
+          disabled={selected.length === 0 || (!!personId && !member.data)}
           // TODO: pass `allFields: true` in the non-member flow so it shows the address field.
           onClick={() =>
             navigate({
               to: "/additional-info",
-              search: { purposes: selected },
+              search: { purposes: selected, personId },
             })
           }
           className="cursor-pointer rounded-md bg-dark-green px-12 py-4 text-[28px] font-medium text-white shadow-[0_4px_4px_rgba(0,0,0,0.25)] disabled:cursor-not-allowed disabled:bg-[#efefef] disabled:text-neutral-500"

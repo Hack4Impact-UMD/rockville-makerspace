@@ -27,3 +27,7 @@ export function phoneLast4(phone: string | null): string | null {
   const digits = phone.replaceAll(/\D/g, "");
   return digits.length >= 4 ? digits.slice(-4) : null;
 }
+
+/** Barcode scanners submit their code without starting a visit. */
+export const barcodeLookupInput = type({ barcode: "1 <= string <= 64" });
+export const memberLookupInput = type({ personId: "1 <= string <= 200" });
