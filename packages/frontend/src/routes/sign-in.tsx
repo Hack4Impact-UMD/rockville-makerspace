@@ -13,7 +13,7 @@ function SignIn() {
       >
         <div
           aria-hidden="true"
-          className="mx-auto grid size-21 place-items-center rounded-xl bg-dark-orange text-lg font-medium text-white"
+          className="mx-auto grid size-21 place-items-center rounded-xl bg-orange text-lg font-medium text-white"
         >
           RMS
         </div>

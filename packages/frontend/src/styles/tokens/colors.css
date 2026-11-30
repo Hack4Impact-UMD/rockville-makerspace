@@ -2,8 +2,8 @@
 @theme {
   --color-dark-cyan: #206977;
   --color-light-cyan: #128ea6;
-  --color-orange: #8f3500;
-  --color-dark-orange: #a94607;
+  --color-orange: #a94607;
+  --color-dark-orange: #8f3500;
   /* Low contrast on white: use for fills, and dark green for text. */
   --color-neon-green: #27d225;
   --color-dark-green: #247523;
