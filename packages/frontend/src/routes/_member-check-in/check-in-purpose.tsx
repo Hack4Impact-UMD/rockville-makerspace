@@ -103,6 +103,10 @@ function CheckInPurpose() {
       </ChoiceCardGroup>
 
       {/* Continue button */}
+      {/* TODO: use Button's variant/color/shape props instead of className overrides
+          (see check-out-purpose.tsx). The overrides fight Button's defaults
+          (bg-dark-cyan, border-dark-cyan, rounded-full); the white mobile style
+          likely needs a new `white` color in Button. */}
       <div className="mt-auto flex justify-center px-7 pt-6 pb-6 sm:justify-end sm:px-0 sm:pt-10 sm:pb-0">
         <Button
           size="lg"
