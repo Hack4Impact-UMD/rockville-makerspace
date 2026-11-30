@@ -1,4 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
+import { trpc } from "@frontend/lib/trpc.ts";
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Button } from "@frontend/components/ui/Button.tsx";
 import { ChoiceCard } from "@frontend/components/check-in/ChoiceCard.tsx";
@@ -6,13 +9,23 @@ import { ChoiceCardGroup } from "@frontend/components/check-in/ChoiceCardGroup.t
 import handHeartIcon from "@frontend/assets/icons/hand-heart.svg";
 import eventIcon from "@frontend/assets/icons/event.svg";
 import treeIcon from "@frontend/assets/icons/tree.svg";
+import type { PurposeId } from "@frontend/lib/purposes.ts";
 
 export const Route = createFileRoute("/_member-check-in/check-in-purpose")({
   staticData: { backTo: "/member-search" },
+  validateSearch: (search: Record<string, unknown>): { personId?: string } => ({
+    personId:
+      typeof search.personId === "string" &&
+      search.personId.length > 0 &&
+      search.personId.length <= 200 &&
+      !search.personId.includes("/")
+        ? search.personId
+        : undefined,
+  }),
   component: CheckInPurpose,
 });
 
-const PURPOSES = [
+const PURPOSES: { id: PurposeId; title: string; icon: ReactNode }[] = [
   {
     id: "volunteering",
     title: "Volunteering",
@@ -32,23 +45,50 @@ const PURPOSES = [
 
 function CheckInPurpose() {
   const navigate = useNavigate();
-  const [selected, setSelected] = useState<string[]>([]);
+  const { personId } = Route.useSearch();
+  const member = useQuery(
+    trpc.lookup.member.queryOptions(
+      { personId: personId ?? "" },
+      { enabled: !!personId },
+    ),
+  );
+  const [selected, setSelected] = useState<PurposeId[]>([]);
 
-  const toggle = (id: string) =>
+  const toggle = (id: PurposeId) =>
     setSelected((prev) =>
       prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id],
     );
 
   return (
-    <div className="flex flex-1 flex-col px-[10%] pt-10 pb-[8%] font-ubuntu text-white">
-      <h1 className="text-[44px] leading-tight font-bold">
-        Why are you visiting today?
-      </h1>
-      <p className="mt-6 text-[22px]">
-        Tap to select one or more reasons why you&apos;re visiting. You can
-        update this later.
-      </p>
-      <ChoiceCardGroup className="mt-6">
+    <main className="relative flex w-full flex-1 flex-col overflow-y-auto font-ubuntu text-white [scrollbar-width:thin] [scrollbar-color:#D9D9D9_transparent] [&::-webkit-scrollbar]:w-3 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#D9D9D9] sm:overflow-visible sm:px-[120px] sm:pt-10 sm:pb-[8%]">
+      {/* Page heading */}
+      <section className="flex flex-col items-center px-7 pt-6 text-center sm:items-start sm:px-0 sm:pt-0 sm:text-left">
+        <h1 className="text-[28px] leading-normal font-bold sm:text-[40px]">
+          <span className="sm:hidden">Why are you visiting?</span>
+          <span className="hidden sm:inline">Why are you visiting today?</span>
+        </h1>
+
+        <p className="mt-4 w-full max-w-[332px] text-[14px] leading-normal font-medium sm:mt-6 sm:max-w-none sm:text-[20px] sm:font-normal">
+          Tap to select one or more reasons why you&apos;re visiting. You can
+          update this later.
+        </p>
+
+        {personId && (
+          <p
+            role={member.isError || member.data === null ? "alert" : "status"}
+            className="mt-4 w-full max-w-[332px] text-[14px] font-medium sm:max-w-none sm:text-xl sm:font-normal"
+          >
+            {member.isPending
+              ? "Loading your membership…"
+              : member.isError || !member.data
+                ? "We couldn't find your membership. Go back and scan again or search by name."
+                : `Checking in ${member.data.fullName}`}
+          </p>
+        )}
+      </section>
+
+      {/* Purpose cards */}
+      <ChoiceCardGroup className="mt-4 sm:mt-6">
         {PURPOSES.map(({ id, title, icon }) => (
           <ChoiceCard
             key={id}
@@ -57,23 +97,32 @@ function CheckInPurpose() {
             showCheckbox
             selected={selected.includes(id)}
             onClick={() => toggle(id)}
-            className="aspect-[249/112]"
+            className="aspect-[198/89] sm:aspect-[340/153]"
           />
         ))}
       </ChoiceCardGroup>
-      <div className="mt-auto flex justify-end pt-10">
-        {/* TODO: remove the className overrides once Button's variant/size styles are filled in. */}
+
+      {/* Continue button */}
+      {/* TODO: use Button's variant/color/shape props instead of className overrides
+          (see check-out-purpose.tsx). The overrides fight Button's defaults
+          (bg-dark-cyan, border-dark-cyan, rounded-full); the white mobile style
+          likely needs a new `white` color in Button. */}
+      <div className="mt-auto flex justify-center px-7 pt-6 pb-6 sm:justify-end sm:px-0 sm:pt-10 sm:pb-0">
         <Button
           size="lg"
-          disabled={selected.length === 0}
-          // TODO: save `selected` (check-in state or search params) - it's lost on navigation.
-          // TODO: route to `/additional-info?allFields=true` when the extra fields are needed (e.g. the non-member flow).
-          onClick={() => navigate({ to: "/additional-info" })}
-          className="cursor-pointer rounded-md bg-dark-green px-12 py-4 text-[28px] font-medium text-white shadow-[0_4px_4px_rgba(0,0,0,0.25)] disabled:cursor-not-allowed disabled:bg-[#efefef] disabled:text-neutral-500"
+          disabled={selected.length === 0 || (!!personId && !member.data)}
+          // TODO: pass `allFields: true` in the non-member flow so it shows the address field.
+          onClick={() =>
+            navigate({
+              to: "/additional-info",
+              search: { purposes: selected, personId },
+            })
+          }
+          className="w-full max-w-[332px] cursor-pointer rounded-md bg-white px-8 py-[18px] text-[22px] font-medium text-[#0B7285] shadow-[0_4px_4px_rgba(0,0,0,0.25)] disabled:cursor-not-allowed disabled:bg-white disabled:text-[#0B7285] sm:w-auto sm:max-w-none sm:bg-dark-green sm:px-12 sm:py-4 sm:text-[28px] sm:text-white sm:disabled:bg-[#efefef] sm:disabled:text-neutral-500"
         >
           Continue
         </Button>
       </div>
-    </div>
+    </main>
   );
 }
