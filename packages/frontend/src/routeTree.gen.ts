@@ -22,11 +22,13 @@ import { Route as WaiverNeededRouteImport } from './routes/waiver-needed'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
 import { Route as CheckOutCheckOutPurposeRouteImport } from './routes/_check-out/check-out-purpose'
+import { Route as CheckOutCheckedOutRouteImport } from './routes/_check-out/checked-out'
 import { Route as MemberCheckInAdditionalInfoRouteImport } from './routes/_member-check-in/additional-info'
 import { Route as MemberCheckInCheckInPurposeRouteImport } from './routes/_member-check-in/check-in-purpose'
 import { Route as MemberCheckInCheckedInRouteImport } from './routes/_member-check-in/checked-in'
 import { Route as MemberCheckInMemberSearchRouteImport } from './routes/_member-check-in/member-search'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminBarcodesRouteImport } from './routes/_authenticated/admin/barcodes'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -90,6 +92,11 @@ const CheckOutCheckOutPurposeRoute = CheckOutCheckOutPurposeRouteImport.update({
   path: '/check-out-purpose',
   getParentRoute: () => CheckOutRouteRoute,
 } as any)
+const CheckOutCheckedOutRoute = CheckOutCheckedOutRouteImport.update({
+  id: '/checked-out',
+  path: '/checked-out',
+  getParentRoute: () => CheckOutRouteRoute,
+} as any)
 const MemberCheckInAdditionalInfoRoute =
   MemberCheckInAdditionalInfoRouteImport.update({
     id: '/additional-info',
@@ -118,6 +125,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedAdminBarcodesRoute =
+  AuthenticatedAdminBarcodesRouteImport.update({
+    id: '/barcodes',
+    path: '/barcodes',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -130,10 +143,12 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/notes': typeof AuthenticatedNotesRoute
   '/check-out-purpose': typeof CheckOutCheckOutPurposeRoute
+  '/checked-out': typeof CheckOutCheckedOutRoute
   '/additional-info': typeof MemberCheckInAdditionalInfoRoute
   '/check-in-purpose': typeof MemberCheckInCheckInPurposeRoute
   '/checked-in': typeof MemberCheckInCheckedInRoute
   '/member-search': typeof MemberCheckInMemberSearchRoute
+  '/admin/barcodes': typeof AuthenticatedAdminBarcodesRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -146,10 +161,12 @@ export interface FileRoutesByTo {
   '/waiver-needed': typeof WaiverNeededRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/check-out-purpose': typeof CheckOutCheckOutPurposeRoute
+  '/checked-out': typeof CheckOutCheckedOutRoute
   '/additional-info': typeof MemberCheckInAdditionalInfoRoute
   '/check-in-purpose': typeof MemberCheckInCheckInPurposeRoute
   '/checked-in': typeof MemberCheckInCheckedInRoute
   '/member-search': typeof MemberCheckInMemberSearchRoute
+  '/admin/barcodes': typeof AuthenticatedAdminBarcodesRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -167,10 +184,12 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
   '/_check-out/check-out-purpose': typeof CheckOutCheckOutPurposeRoute
+  '/_check-out/checked-out': typeof CheckOutCheckedOutRoute
   '/_member-check-in/additional-info': typeof MemberCheckInAdditionalInfoRoute
   '/_member-check-in/check-in-purpose': typeof MemberCheckInCheckInPurposeRoute
   '/_member-check-in/checked-in': typeof MemberCheckInCheckedInRoute
   '/_member-check-in/member-search': typeof MemberCheckInMemberSearchRoute
+  '/_authenticated/admin/barcodes': typeof AuthenticatedAdminBarcodesRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -186,10 +205,12 @@ export interface FileRouteTypes {
     | '/admin'
     | '/notes'
     | '/check-out-purpose'
+    | '/checked-out'
     | '/additional-info'
     | '/check-in-purpose'
     | '/checked-in'
     | '/member-search'
+    | '/admin/barcodes'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -202,10 +223,12 @@ export interface FileRouteTypes {
     | '/waiver-needed'
     | '/notes'
     | '/check-out-purpose'
+    | '/checked-out'
     | '/additional-info'
     | '/check-in-purpose'
     | '/checked-in'
     | '/member-search'
+    | '/admin/barcodes'
     | '/admin'
   id:
     | '__root__'
@@ -222,10 +245,12 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/notes'
     | '/_check-out/check-out-purpose'
+    | '/_check-out/checked-out'
     | '/_member-check-in/additional-info'
     | '/_member-check-in/check-in-purpose'
     | '/_member-check-in/checked-in'
     | '/_member-check-in/member-search'
+    | '/_authenticated/admin/barcodes'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -335,6 +360,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckOutCheckOutPurposeRouteImport
       parentRoute: typeof CheckOutRouteRoute
     }
+    '/_check-out/checked-out': {
+      id: '/_check-out/checked-out'
+      path: '/checked-out'
+      fullPath: '/checked-out'
+      preLoaderRoute: typeof CheckOutCheckedOutRouteImport
+      parentRoute: typeof CheckOutRouteRoute
+    }
     '/_member-check-in/additional-info': {
       id: '/_member-check-in/additional-info'
       path: '/additional-info'
@@ -370,15 +402,24 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/barcodes': {
+      id: '/_authenticated/admin/barcodes'
+      path: '/barcodes'
+      fullPath: '/admin/barcodes'
+      preLoaderRoute: typeof AuthenticatedAdminBarcodesRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
   }
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminBarcodesRoute: typeof AuthenticatedAdminBarcodesRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
+    AuthenticatedAdminBarcodesRoute: AuthenticatedAdminBarcodesRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   }
 
@@ -402,10 +443,12 @@ const AuthenticatedRouteRouteWithChildren =
 
 interface CheckOutRouteRouteChildren {
   CheckOutCheckOutPurposeRoute: typeof CheckOutCheckOutPurposeRoute
+  CheckOutCheckedOutRoute: typeof CheckOutCheckedOutRoute
 }
 
 const CheckOutRouteRouteChildren: CheckOutRouteRouteChildren = {
   CheckOutCheckOutPurposeRoute: CheckOutCheckOutPurposeRoute,
+  CheckOutCheckedOutRoute: CheckOutCheckedOutRoute,
 }
 
 const CheckOutRouteRouteWithChildren = CheckOutRouteRoute._addFileChildren(

@@ -1,5 +1,8 @@
 import {
   COLLECTIONS,
+  barcodeLookupInput,
+  memberLookupInput,
+  normalizeBarcode,
   nameKey,
   personSearchInput,
   personSearchResult,
@@ -10,6 +13,47 @@ import { publicProcedure, router } from "@backend/trpc/init.ts";
 import type { Query } from "firebase-admin/firestore";
 
 export const lookupRouter = router({
+  byBarcode: publicProcedure
+    .input(barcodeLookupInput)
+    .output(personSearchResult.or("null"))
+    .query(async ({ ctx, input }) => {
+      const barcode = normalizeBarcode(input.barcode);
+      if (!barcode) return null;
+      const snapshot = await ctx.db
+        .collection(COLLECTIONS.people)
+        .where("membership.barcode", "==", barcode)
+        .limit(1)
+        .get();
+      const doc = snapshot.docs[0];
+      if (!doc) return null;
+      const data = doc.data();
+      if (data.personType !== "member") return null;
+      return {
+        id: doc.id,
+        personType: "member" as const,
+        fullName: `${data.firstName ?? ""} ${data.lastName ?? ""}`.trim(),
+        phoneLast4: phoneLast4(data.phone ?? null),
+      };
+    }),
+
+  member: publicProcedure
+    .input(memberLookupInput)
+    .output(personSearchResult.or("null"))
+    .query(async ({ ctx, input }) => {
+      if (input.personId.includes("/")) return null;
+      const doc = await ctx.db
+        .collection(COLLECTIONS.people)
+        .doc(input.personId)
+        .get();
+      const data = doc.data();
+      if (!data || data.personType !== "member") return null;
+      return {
+        id: doc.id,
+        personType: "member" as const,
+        fullName: `${data.firstName ?? ""} ${data.lastName ?? ""}`.trim(),
+        phoneLast4: phoneLast4(data.phone ?? null),
+      };
+    }),
   search: publicProcedure
     .input(personSearchInput)
     .output(personSearchResult.array())

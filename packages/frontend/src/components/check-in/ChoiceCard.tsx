@@ -1,11 +1,12 @@
-
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 import checkboxNo from "@frontend/assets/icons/checkbox-no.svg";
 import checkboxYes from "@frontend/assets/icons/checkbox-yes.svg";
 
-interface ChoiceCardProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type" | "title"> {
+interface ChoiceCardProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "type" | "title"
+> {
   title: string;
   description?: string;
   icon?: ReactNode;

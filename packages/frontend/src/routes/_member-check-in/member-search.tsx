@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { KioskBarcodeScanner } from "@frontend/components/check-in/KioskBarcodeScanner.tsx";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { trpc } from "@frontend/lib/trpc.ts";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -27,12 +28,15 @@ function MemberSearch() {
     ),
   );
   return (
-    <div className="relative min-h-screen overflow-hidden">
+    <div className="relative min-h-screen overflow-hidden font-ubuntu">
       <div>
         <div className="pl-30">
           <h1 className="text-white font-bold text-[40px] pt-10">
             Find your membership
           </h1>
+          <div className="mt-6">
+            <KioskBarcodeScanner />
+          </div>
           <div className="mt-7 flex flex-col gap-4">
             <p className="text-white text-[20px]">
               Start typing your name or phone number. This is for members only.
@@ -69,7 +73,9 @@ function MemberSearch() {
               <div className="mt-3 w-full max-w-200 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
                 <div className="max-h-95 overflow-y-auto overflow-x-hidden">
                   {search.data.map((person) => (
-                    <div
+                    <Link
+                      to="/check-in-purpose"
+                      search={{ personId: person.id }}
                       key={person.id}
                       className="flex w-full items-center justify-between border-b border-gray-200 px-4 py-2 last:border-b-0 hover:bg-gray-100"
                     >
@@ -93,7 +99,7 @@ function MemberSearch() {
                           •••-•••-{person.phoneLast4}
                         </p>
                       )}
-                    </div>
+                    </Link>
                   ))}
                 </div>
               </div>
