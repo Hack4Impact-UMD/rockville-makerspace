@@ -54,7 +54,9 @@ export function Dropdown({
           <path d="M6 9l6 6 6-6" />
         </svg>
       </div>
-      {required && <span className="text-xs font-normal lg:text-[20px]">Required</span>}
+      {required && (
+        <span className="text-xs font-normal lg:text-[20px]">Required</span>
+      )}
     </div>
   );
 }

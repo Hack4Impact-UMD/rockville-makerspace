@@ -71,8 +71,7 @@ function AdditionalInfo() {
   const addressRef = useRef<HTMLInputElement>(null);
 
   const groupSizeNum = Number(groupSize);
-  const groupSizeValid =
-    Number.isInteger(groupSizeNum) && groupSizeNum >= 1;
+  const groupSizeValid = Number.isInteger(groupSizeNum) && groupSizeNum >= 1;
 
   const canContinue =
     (!personId || !!member.data) &&
@@ -123,7 +122,6 @@ function AdditionalInfo() {
 
       {/* Form fields */}
       <div className="flex w-full flex-col gap-4 sm:gap-7 lg:gap-8">
-
         <div className="flex w-full max-w-[720px] flex-col gap-2">
           <label
             htmlFor="group-size"
@@ -145,9 +143,7 @@ function AdditionalInfo() {
             className="h-[46px] w-full rounded-md bg-[#F0F0F0] px-3 py-2 text-base font-medium text-[#0B7285] placeholder:text-[#0B7285] sm:text-lg lg:h-[64px] lg:text-[28px]"
           />
 
-          <span className="text-xs font-normal lg:text-[20px]">
-            Required
-          </span>
+          <span className="text-xs font-normal lg:text-[20px]">Required</span>
         </div>
 
         {/* Event fields */}
@@ -207,15 +203,13 @@ function AdditionalInfo() {
             aria-invalid={hasInvalidName}
             aria-describedby="full-name-hint"
             className={`h-[46px] w-full rounded-md bg-[#F0F0F0] px-3 py-2 text-base font-medium placeholder:text-[#0B7285] sm:text-lg lg:h-[64px] lg:text-[28px] ${
-              hasInvalidName
-                ? "text-red-600"
-                : "text-[#0B7285]"
+              hasInvalidName ? "text-red-600" : "text-[#0B7285]"
             }`}
           />
 
           <span
             id="full-name-hint"
-            className={"text-xs text-white font-normal lg:text-[20px]"}
+            className="text-xs text-white font-normal lg:text-[20px]"
           >
             {hasInvalidName ? "Please only enter letters" : "Required"}
           </span>
@@ -257,7 +251,7 @@ function AdditionalInfo() {
           size="lg"
           disabled={!canContinue}
           onClick={handleContinue}
-          className="w-full cursor-pointer rounded-md bg-[#F0F0F0] px-8 py-3 text-lg font-medium text-[#565656] shadow-[0_4px_4px_rgba(0,0,0,0.25)] disabled:cursor-not-allowed disabled:bg-[#efefef] disabled:text-neutral-500 sm:w-auto sm:px-12 sm:py-4 sm:text-2xl lg:text-[28px]"
+          className="w-full cursor-pointer rounded-md !bg-white px-8 py-3 text-lg font-medium !text-[#0B7285] shadow-[0_4px_4px_rgba(0,0,0,0.25)] disabled:cursor-not-allowed disabled:!bg-[#F0F0F0] disabled:!text-[#565656] sm:w-auto sm:px-12 sm:py-4 sm:text-2xl lg:text-[28px]"
         >
           Continue
         </Button>
@@ -266,11 +260,11 @@ function AdditionalInfo() {
       {/* Address skip confirmation popup */}
       {showSkipConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div
-            role="dialog"
+          <dialog
+            open
             aria-modal="true"
             aria-labelledby="skip-title"
-            className="flex h-auto max-h-[85vh] w-full max-w-[852px] flex-col items-center justify-center gap-5 overflow-y-auto rounded-[11px] bg-[#F8FEF8] px-5 py-6 font-ubuntu sm:gap-[30px] sm:px-8 sm:py-8 lg:h-[320px]"
+            className="fixed inset-0 m-auto flex h-fit max-h-[85vh] w-[calc(100%-32px)] max-w-[852px] flex-col items-center justify-center gap-5 overflow-y-auto rounded-[11px] border-0 bg-[#F8FEF8] px-5 py-6 font-ubuntu sm:gap-[30px] sm:px-8 sm:py-8 lg:h-[320px]"
           >
             <div className="flex flex-col items-center gap-3 text-center">
               <h2
@@ -287,27 +281,27 @@ function AdditionalInfo() {
             </div>
 
             {/* Add address appears first on mobile */}
-            <div className="flex w-full flex-col-reverse gap-3 sm:w-auto sm:flex-row sm:gap-[28px]">
-              <button
-                type="button"
-                onClick={() => navigate({ to: "/checked-in" })}
-                className="w-full cursor-pointer rounded-[10px] border-[1.5px] border-warning bg-white px-5 py-3 text-lg leading-none font-medium text-warning shadow-raised sm:w-auto sm:px-[32px] sm:py-[18px] sm:text-2xl"
-              >
-                Skip anyway
-              </button>
-
+            <div className="flex w-auto flex-col items-center gap-3 sm:flex-row sm:gap-[28px]">
               <button
                 type="button"
                 onClick={() => {
                   setShowSkipConfirm(false);
                   addressRef.current?.focus();
                 }}
-                className="w-full cursor-pointer rounded-[10px] border border-bright-green bg-dark-green px-5 py-3 text-lg leading-none font-medium text-white shadow-raised sm:w-auto sm:px-[32px] sm:py-[18px] sm:text-2xl"
+                className="cursor-pointer rounded-[10px] border border-bright-green bg-dark-green px-6 py-3 text-base leading-none font-medium text-white shadow-sm transition-all duration-150 hover:scale-105 hover:px-8 hover:py-4 hover:shadow-md active:scale-95 active:shadow-sm sm:text-xl lg:px-[32px] lg:py-[18px] lg:text-2xl"
               >
                 Add my address
               </button>
+
+              <button
+                type="button"
+                onClick={() => navigate({ to: "/checked-in" })}
+                className="cursor-pointer rounded-[10px] border-[1.5px] border-warning bg-white px-6 py-3 text-base leading-none font-medium text-warning shadow-sm transition-all duration-150 hover:scale-105 hover:px-8 hover:py-4 hover:shadow-md active:scale-95 active:shadow-sm sm:text-xl lg:px-[32px] lg:py-[18px] lg:text-2xl"
+              >
+                Skip anyway
+              </button>
             </div>
-          </div>
+          </dialog>
         </div>
       )}
     </div>
