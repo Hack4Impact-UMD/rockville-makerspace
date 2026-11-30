@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useState } from "react";
 import { useCountdown } from "@frontend/lib/useCountdown.ts";
+import { TimeEditSheet } from "@frontend/components/check-in/TimeEditSheet.tsx";
 
 const AUTO_RETURN_SECONDS = 30;
 
@@ -16,13 +17,16 @@ export const Route = createFileRoute("/_member-check-in/checked-in")({
 function CheckedIn() {
   const navigate = useNavigate();
   const goHome = () => void navigate({ to: "/" });
-  const secondsLeft = useCountdown(AUTO_RETURN_SECONDS, goHome);
+
+  const [checkedInAt, setCheckedInAt] = useState(() => new Date());
+  const [editing, setEditing] = useState(false);
+
+  const secondsLeft = useCountdown(AUTO_RETURN_SECONDS, goHome, editing);
   // TODO: use the recorded check-in time once check-ins are saved
-  const checkedInAt = useMemo(() => new Date(), []);
 
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-16 px-28 py-10 text-white">
-      <div className="flex flex-col items-center gap-4 py-4 text-center">
+    <div className="flex flex-1 flex-col items-center justify-center gap-10 px-5 py-8 text-white sm:gap-16 sm:px-28 sm:py-10">
+      <div className="flex flex-col items-center gap-3 py-4 text-center sm:gap-4">
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
@@ -31,27 +35,27 @@ function CheckedIn() {
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="size-28"
+          className="size-20 sm:size-28"
         >
           <circle cx="12" cy="12" r="10" />
           <path d="m7.5 12 3 3 6-6.5" />
         </svg>
 
-        <h1 className="text-6xl leading-tight font-bold">
+        <h1 className="text-[40px] leading-tight font-bold sm:text-6xl">
           You’re all checked in, Priya!
         </h1>
 
-        <div className="flex items-center gap-4">
-          <p className="text-3xl font-medium">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <p className="text-xl font-medium sm:text-3xl">
             Checked in at{" "}
             <time dateTime={checkedInAt.toISOString()}>
               {timeFormat.format(checkedInAt)}
             </time>
           </p>
-          {/* TODO: open the check-in time editor */}
           <button
             type="button"
-            className="flex cursor-pointer flex-col items-center rounded-lg bg-white/20 px-2.5 py-1.5 text-xl hover:bg-white/30"
+            onClick={() => setEditing(true)}
+            className="flex cursor-pointer flex-col items-center rounded-lg bg-white/20 px-2.5 py-1.5 text-base hover:bg-white/30 sm:text-xl"
           >
             <span aria-hidden="true" className="flex items-end">
               <svg
@@ -83,28 +87,39 @@ function CheckedIn() {
         </div>
 
         {/* TODO: replace with standardized status pill from task 10 */}
-        <span className="rounded-full bg-dark-green px-4 py-2 text-xl outline-1 -outline-offset-1 outline-neon-green">
+        <span className="rounded-full bg-dark-green px-4 py-2 text-lg outline-1 -outline-offset-1 outline-neon-green sm:text-xl">
           Active Membership
         </span>
       </div>
 
-      <div className="flex gap-7">
+      <div className="flex w-full max-w-sm flex-col gap-4 sm:w-auto sm:max-w-none sm:flex-row sm:gap-7">
         {/* TODO: replace with standardized buttons from task 10 */}
         <button
           type="button"
           onClick={() => void navigate({ to: "/additional-info" })}
-          className="cursor-pointer rounded-[10px] bg-white px-8 py-4 text-3xl font-medium text-dark-cyan shadow-[0_4px_4px_rgba(0,0,0,0.25),0_4px_14px_rgba(0,0,0,0.25)] outline-[1.5px] -outline-offset-[1.5px] outline-dark-cyan hover:bg-cyan-50"
+          className="w-full cursor-pointer rounded-[10px] bg-white px-4 py-3 text-center text-xl font-medium text-dark-cyan shadow-[0_4px_4px_rgba(0,0,0,0.25),0_4px_14px_rgba(0,0,0,0.25)] outline-[1.5px] -outline-offset-[1.5px] outline-dark-cyan hover:bg-cyan-50 sm:w-auto sm:px-8 sm:py-4 sm:text-3xl"
         >
           Go back and fix check in
         </button>
         <button
           type="button"
           onClick={goHome}
-          className="cursor-pointer rounded-[10px] bg-dark-green px-8 py-4 text-3xl font-medium shadow-[0_4px_4px_rgba(0,0,0,0.25),0_4px_14px_rgba(0,0,0,0.25)] outline-1 -outline-offset-1 outline-neon-green hover:brightness-110"
+          className="w-full cursor-pointer rounded-[10px] bg-dark-green px-4 py-3 text-center text-lg font-medium shadow-[0_4px_4px_rgba(0,0,0,0.25),0_4px_14px_rgba(0,0,0,0.25)] outline-1 -outline-offset-1 outline-neon-green hover:brightness-110 sm:w-auto sm:px-8 sm:py-4 sm:text-3xl"
         >
           Done! Let someone else check in ({secondsLeft})
         </button>
       </div>
+
+      {editing ? (
+        <TimeEditSheet
+          initial={checkedInAt}
+          onSave={(date) => {
+            setCheckedInAt(date);
+            setEditing(false);
+          }}
+          onCancel={() => setEditing(false)}
+        />
+      ) : null}
     </div>
   );
 }
