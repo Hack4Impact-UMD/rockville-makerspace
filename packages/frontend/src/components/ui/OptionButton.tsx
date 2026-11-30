@@ -14,9 +14,9 @@ const variantClasses: Record<
   },
   // Check Out: orange border and text on a light warm tile.
   outlined: {
-    tile: "border-2 border-[#B05200] bg-[#FFF9F5] hover:bg-white",
-    title: "text-[#B05200]",
-    description: "text-[#B05200]",
+    tile: "border-2 border-orange bg-[#FFF9F5] hover:bg-white",
+    title: "text-orange",
+    description: "text-orange",
   },
 };
 
