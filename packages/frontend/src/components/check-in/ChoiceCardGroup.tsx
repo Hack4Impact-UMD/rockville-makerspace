@@ -1,12 +1,18 @@
-import { Children, useCallback, useEffect, useRef, useState } from "react";
+import {
+  Children,
+  isValidElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { ReactNode } from "react";
 
-/** Two-row card grid that scrolls horizontally when cards overflow. */
+/** Responsive purpose card group: vertical on phones, horizontal grid on wider screens. */
 export function ChoiceCardGroup({
   children,
   className = "",
 }: {
-  /** Cards in reading order (left to right, top to bottom). */
   children: ReactNode;
   className?: string;
 }) {
@@ -14,57 +20,84 @@ export function ChoiceCardGroup({
   const [thumb, setThumb] = useState({ widthPct: 100, leftPct: 0 });
   const [overflowing, setOverflowing] = useState(false);
 
-  // The grid fills column by column, so reorder the cards to read row by row.
   const items = Children.toArray(children);
+
+  // The two-row tablet/desktop grid fills column by column, so render the
+  // cards in that order. On phones each wrapper's `order` restores reading order.
   const cols = Math.ceil(items.length / 2);
-  const ordered: ReactNode[] = [];
+  const gridOrder: number[] = [];
+
   for (let c = 0; c < cols; c++) {
-    ordered.push(items[c]);
-    if (items[c + cols]) ordered.push(items[c + cols]);
+    gridOrder.push(c);
+    if (c + cols < items.length) gridOrder.push(c + cols);
   }
 
   const update = useCallback(() => {
     const el = scrollRef.current;
     if (!el) return;
+
     const { scrollLeft, scrollWidth, clientWidth } = el;
+
     setThumb({
       widthPct: Math.min(100, (clientWidth / scrollWidth) * 100),
-      leftPct: (scrollLeft / scrollWidth) * 100,
+      leftPct: scrollWidth > 0 ? (scrollLeft / scrollWidth) * 100 : 0,
     });
+
     setOverflowing(scrollWidth > clientWidth + 1);
   }, []);
 
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
+
     update();
+
     const observer = new ResizeObserver(update);
     observer.observe(el);
-    if (el.firstElementChild) observer.observe(el.firstElementChild);
+
+    if (el.firstElementChild) {
+      observer.observe(el.firstElementChild);
+    }
+
     return () => observer.disconnect();
   }, [update, items.length]);
 
   return (
-    <div className={`@container ${className}`}>
+    <div className={`@container w-full ${className}`}>
+      {/* Each card renders once: a centered column on phones, a horizontally
+          scrolling two-row grid from `md` up (`md:contents` makes the card
+          itself the grid item). */}
       <div
         ref={scrollRef}
         onScroll={update}
-        className="-m-4 overflow-x-auto p-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="md:-m-4 md:overflow-x-auto md:p-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {/* Two columns fill ~74% of the container, so the next column peeks in as a scroll hint; never narrower than a card's 340px minimum. */}
-        <div className="grid w-max auto-cols-[minmax(340px,calc((74cqw-1.5rem)/2))] grid-flow-col grid-rows-2 gap-6">
-          {ordered}
+        <div className="flex w-full flex-col items-center gap-4 md:grid md:w-max md:auto-cols-[minmax(260px,min(34vw,340px))] md:grid-flow-col md:grid-rows-2 md:gap-6">
+          {gridOrder.map((i) => (
+            <div
+              key={isValidElement(items[i]) ? items[i].key : i}
+              style={{ order: i }}
+              className="w-[clamp(180px,51vw,220px)] max-w-full md:contents"
+            >
+              {items[i]}
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Always rendered so the layout doesn't jump - hidden when nothing overflows. */}
+      {/* Horizontal scroll indicator for tablet and desktop */}
       <div
         aria-hidden="true"
-        className={`relative mt-6 h-3 rounded-full ${overflowing ? "" : "invisible"}`}
+        className={`relative mt-6 hidden h-3 rounded-full md:block ${
+          overflowing ? "" : "invisible"
+        }`}
       >
         <div
           className="absolute top-0 h-full rounded-full bg-[#d9d9d9]"
-          style={{ width: `${thumb.widthPct}%`, left: `${thumb.leftPct}%` }}
+          style={{
+            width: `${thumb.widthPct}%`,
+            left: `${thumb.leftPct}%`,
+          }}
         />
       </div>
     </div>
