@@ -64,7 +64,9 @@ function AdditionalInfo() {
   const [volunteerFor, setVolunteerFor] = useState("");
   const [enteredName, setEnteredName] = useState<string | null>(null);
   const fullName = enteredName ?? member.data?.fullName ?? "";
-  const hasInvalidName = /[^a-zA-Z\s'-]/.test(fullName);
+  // Any letter in any language (José, Zoë, Nguyễn), plus spaces, apostrophes,
+  // periods and hyphens (O'Brien, St. John, Mary-Jane).
+  const hasInvalidName = /[^\p{L}\p{M}\s'’.-]/u.test(fullName);
   const [address, setAddress] = useState("");
   const [showSkipConfirm, setShowSkipConfirm] = useState(false);
 
