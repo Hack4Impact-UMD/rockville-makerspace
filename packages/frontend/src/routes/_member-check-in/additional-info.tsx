@@ -91,8 +91,8 @@ function AdditionalInfo() {
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-5 px-5 py-6 font-ubuntu text-white sm:gap-6 sm:px-8 sm:py-8 lg:gap-[28px] lg:px-[120px] lg:py-[40px]">
-      <div className="flex flex-col gap-3 text-center lg:gap-4 lg:text-left">
+    <div className="flex flex-1 flex-col gap-5 px-6 py-6 font-ubuntu text-white sm:gap-6 sm:px-8 sm:py-8 lg:gap-[28px] lg:px-[120px] lg:py-[40px]">
+      <div className="flex flex-col gap-2 text-center lg:gap-4 lg:text-left">
         <h1 className="text-2xl leading-tight font-bold lg:text-[40px]">
           <span className="lg:hidden">Last step!</span>
 
@@ -122,7 +122,7 @@ function AdditionalInfo() {
 
       {/* Form fields */}
       <div className="flex w-full flex-col gap-4 sm:gap-7 lg:gap-8">
-        <div className="flex w-full max-w-[720px] flex-col gap-2">
+        <div className="flex w-full max-w-[720px] flex-col gap-1">
           <label
             htmlFor="group-size"
             className="text-base font-medium sm:text-lg lg:text-[32px]"
@@ -140,7 +140,7 @@ function AdditionalInfo() {
             placeholder="ex. 2"
             value={groupSize}
             onChange={(e) => setGroupSize(e.target.value)}
-            className="h-[46px] w-full rounded-md bg-[#F0F0F0] px-3 py-2 text-base font-medium text-[#0B7285] placeholder:text-[#0B7285] sm:text-lg lg:h-[64px] lg:text-[28px]"
+            className="h-[46px] w-full rounded-md bg-[#F0F0F0] px-4 py-2 text-base font-medium text-[#0B7285] placeholder:text-[#565656] sm:text-lg lg:h-[64px] lg:text-[28px]"
           />
 
           <span className="text-xs font-normal lg:text-[20px]">Required</span>
@@ -182,7 +182,7 @@ function AdditionalInfo() {
         )}
 
         {/* Full name */}
-        <div className="flex w-full max-w-[720px] flex-col gap-2">
+        <div className="flex w-full max-w-[720px] flex-col gap-1">
           <label
             htmlFor="full-name"
             className="text-base font-medium sm:text-lg lg:text-[32px]"
@@ -202,7 +202,7 @@ function AdditionalInfo() {
             onChange={(e) => setEnteredName(e.target.value)}
             aria-invalid={hasInvalidName}
             aria-describedby="full-name-hint"
-            className={`h-[46px] w-full rounded-md bg-[#F0F0F0] px-3 py-2 text-base font-medium placeholder:text-[#0B7285] sm:text-lg lg:h-[64px] lg:text-[28px] ${
+            className={`h-[46px] w-full rounded-md bg-[#F0F0F0] px-4 py-2 text-base font-medium placeholder:text-[#565656] sm:text-lg lg:h-[64px] lg:text-[28px] ${
               hasInvalidName ? "text-red-600" : "text-[#0B7285]"
             }`}
           />
@@ -216,7 +216,7 @@ function AdditionalInfo() {
         </div>
 
         {/* Address field - visitors / allFields mode */}
-        <div className="flex w-full max-w-[720px] flex-col gap-2">
+        <div className="flex w-full max-w-[720px] flex-col gap-1">
           {allFields && (
             <>
               <label
@@ -234,7 +234,7 @@ function AdditionalInfo() {
                 placeholder='ex. "1111 Main St, Rockville, MD, 20850"'
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="h-[46px] w-full max-w-[720px] rounded-md bg-[#F0F0F0] px-3 py-2 text-base font-medium text-[#0B7285] placeholder:text-[#0B7285] sm:text-lg lg:h-[64px] lg:px-[20px] lg:py-3 lg:text-[28px]"
+                className="h-[46px] w-full max-w-[720px] rounded-md bg-[#F0F0F0] px-4 py-2 text-base font-medium text-[#0B7285] placeholder:text-[#565656] sm:text-lg lg:h-[64px] lg:px-[20px] lg:py-3 lg:text-[28px]"
               />
 
               <span className="text-xs font-normal lg:text-[20px]">

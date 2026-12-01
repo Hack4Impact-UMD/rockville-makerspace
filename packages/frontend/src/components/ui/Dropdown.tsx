@@ -18,7 +18,7 @@ export function Dropdown({
   placeholder = "Select one",
 }: DropdownProps) {
   return (
-    <div className="flex w-full max-w-[720px] flex-col gap-2 lg:gap-[10px]">
+    <div className="flex w-full max-w-[720px] flex-col gap-1 lg:gap-[10px]">
       <label
         htmlFor={id}
         className="text-base font-medium sm:text-lg lg:text-[32px]"
@@ -32,7 +32,9 @@ export function Dropdown({
           required={required}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="h-full w-full cursor-pointer appearance-none rounded-md bg-[#F0F0F0] px-3 py-2 text-base font-medium text-[#0B7285] sm:px-4 sm:text-lg lg:px-[20px] lg:py-3 lg:text-[28px]"
+          className={`h-full w-full cursor-pointer appearance-none rounded-md bg-[#F0F0F0] px-4 py-2 text-base font-medium sm:px-4 sm:text-lg lg:px-[20px] lg:py-3 lg:text-[28px] ${
+            value === "" ? "text-[#565656]" : "text-[#0B7285]"
+          }`}
         >
           <option value="" disabled>
             {placeholder}
