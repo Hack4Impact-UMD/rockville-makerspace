@@ -8,6 +8,7 @@ import {
 } from "@backend/trpc/init.ts";
 import { notesRouter } from "@backend/routers/notes.ts";
 import { lookupRouter } from "@backend/routers/lookup.ts";
+import { myturnRouter } from "@backend/myturn/router.ts";
 import { adminRouter } from "@backend/routers/admin.ts";
 
 export const appRouter = router({
@@ -21,6 +22,7 @@ export const appRouter = router({
   notes: notesRouter,
   lookup: lookupRouter,
   visits: visitsRouter,
+  myturn: myturnRouter,
   admin: adminRouter,
 });
 
