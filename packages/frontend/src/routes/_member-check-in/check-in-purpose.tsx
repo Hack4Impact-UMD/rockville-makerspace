@@ -3,7 +3,6 @@ import { trpc } from "@frontend/lib/trpc.ts";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Button } from "@frontend/components/ui/Button.tsx";
 import { ChoiceCard } from "@frontend/components/check-in/ChoiceCard.tsx";
 import { ChoiceCardGroup } from "@frontend/components/check-in/ChoiceCardGroup.tsx";
 import handHeartIcon from "@frontend/assets/icons/hand-heart.svg";
@@ -109,13 +108,10 @@ function CheckInPurpose() {
       </ChoiceCardGroup>
 
       {/* Continue button */}
-      {/* TODO: use Button's variant/color/shape props instead of className overrides
-          (see check-out-purpose.tsx). The overrides fight Button's defaults
-          (bg-dark-cyan, border-dark-cyan, rounded-full); the white mobile style
-          likely needs a new `white` color in Button. */}
+      {/* Plain button: Button's default text-white hides the teal mobile text. */}
       <div className="mt-auto flex justify-center px-7 pt-6 pb-6 sm:justify-end sm:px-0 sm:pt-10 sm:pb-0">
-        <Button
-          size="lg"
+        <button
+          type="button"
           disabled={selected.length === 0 || (!!personId && !member.data)}
           onClick={() =>
             navigate({
@@ -128,10 +124,10 @@ function CheckInPurpose() {
               },
             })
           }
-          className="w-full max-w-[332px] cursor-pointer rounded-md bg-white px-8 py-[18px] text-[22px] font-medium text-[#0B7285] shadow-[0_4px_4px_rgba(0,0,0,0.25)] disabled:cursor-not-allowed disabled:bg-white disabled:text-[#0B7285] sm:w-auto sm:max-w-none sm:bg-dark-green sm:px-12 sm:py-4 sm:text-[28px] sm:text-white sm:disabled:bg-[#efefef] sm:disabled:text-neutral-500"
+          className="inline-flex w-full max-w-[332px] cursor-pointer items-center justify-center rounded-md bg-white px-8 py-[18px] text-[22px] font-medium text-[#0B7285] shadow-[0_4px_4px_rgba(0,0,0,0.25)] disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-white disabled:text-[#0B7285] sm:w-auto sm:max-w-none sm:bg-dark-green sm:px-12 sm:py-4 sm:text-[28px] sm:text-white sm:disabled:bg-[#efefef] sm:disabled:text-neutral-500"
         >
           Continue
-        </Button>
+        </button>
       </div>
     </main>
   );
