@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useState } from "react";
 import { CheckedOut } from "@frontend/components/check-out/CheckedOut.tsx";
+import { TimeEditSheet } from "@frontend/components/check-in/TimeEditSheet.tsx";
 
 export const Route = createFileRoute("/_check-out/checked-out")({
   // TODO: the member's name will come from the check-out flow once the backend
@@ -15,17 +16,32 @@ function CheckedOutPage() {
   const { name } = Route.useSearch();
   const navigate = useNavigate();
   // TODO: use the recorded check-out time once check-outs are saved
-  const checkedOutAt = useMemo(() => new Date(), []);
+  const [checkedOutAt, setCheckedOutAt] = useState(() => new Date());
+  const [editing, setEditing] = useState(false);
 
   return (
-    <CheckedOut
-      firstName={name}
-      checkedOutAt={checkedOutAt}
-      onGoBack={() => void navigate({ to: "/check-out-purpose" })}
-      onDone={() => void navigate({ to: "/" })}
-      // TODO: the time-editing flow isn't designed yet. Open it from here once
-      // it exists
-      onEditTime={() => {}}
-    />
+    <>
+      <CheckedOut
+        firstName={name}
+        checkedOutAt={checkedOutAt}
+        onGoBack={() => void navigate({ to: "/check-out-purpose" })}
+        onDone={() => void navigate({ to: "/" })}
+        onEditTime={() => setEditing(true)}
+        paused={editing}
+      />
+
+      {editing ? (
+        <TimeEditSheet
+          title="When did you leave?"
+          initial={checkedOutAt}
+          onSave={(date) => {
+            // TODO: save the edited check-out time once check-outs are stored
+            setCheckedOutAt(date);
+            setEditing(false);
+          }}
+          onCancel={() => setEditing(false)}
+        />
+      ) : null}
+    </>
   );
 }

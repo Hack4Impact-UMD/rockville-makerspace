@@ -10,6 +10,7 @@ import type { PurposeId } from "@frontend/lib/purposes.ts";
 interface AdditionalInfoSearch {
   allFields?: boolean;
   personId?: string;
+  visitor?: boolean;
   purposes?: PurposeId[];
 }
 
@@ -20,8 +21,10 @@ const VOLUNTEER_OPTIONS = ["Member hours"];
 const YES_NO = ["Yes", "No"];
 
 export const Route = createFileRoute("/_member-check-in/additional-info")({
-  staticData: { backTo: "/check-in-purpose" },
+  staticData: { backTo: "/check-in-purpose", backKeepsSearch: true },
   validateSearch: (search: Record<string, unknown>): AdditionalInfoSearch => ({
+    visitor:
+      search.visitor === true || search.visitor === "true" ? true : undefined,
     personId:
       typeof search.personId === "string" &&
       search.personId.length > 0 &&

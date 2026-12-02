@@ -20,7 +20,10 @@ declare module "@tanstack/react-router" {
   /** Per-screen settings, set with `staticData` in a route. */
   interface StaticDataRouteOption {
     /** Where the navbar's back arrow goes; leave unset to hide it. */
-    backTo?: LinkProps["to"];
+    backTo?:
+      | LinkProps["to"]
+      | ((search: Record<string, unknown>) => LinkProps["to"]);
+    backKeepsSearch?: boolean;
     /**
      * Screen background. Defaults to "wallpaper" (the dark teal wallpaper);
      * "none" turns it off so the screen can set its own. Child routes inherit

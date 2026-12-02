@@ -15,7 +15,7 @@ interface CheckOutPurposeSearch {
 }
 
 export const Route = createFileRoute("/_check-out/check-out-purpose")({
-  staticData: { backTo: "/member-search" },
+  staticData: { backTo: "/" },
   validateSearch: (search: Record<string, unknown>): CheckOutPurposeSearch => ({
     purposes:
       typeof search.purposes === "string"

@@ -78,6 +78,7 @@ function Wheel<T extends string | number>({
 }
 
 interface TimeEditSheetProps {
+  title?: string;
   initial: Date;
   onSave: (date: Date) => void;
   onCancel: () => void;
@@ -85,6 +86,7 @@ interface TimeEditSheetProps {
 
 /** Bottom sheet on phones, centered dialog from `sm` up. */
 export function TimeEditSheet({
+  title = "When did you arrive?",
   initial,
   onSave,
   onCancel,
@@ -120,7 +122,7 @@ export function TimeEditSheet({
           id="edit-time-title"
           className="text-center text-2xl font-medium text-black"
         >
-          When did you arrive?
+          {title}
         </h2>
         <p className="mt-2 text-center text-sm text-neutral-600">
           Scroll to change the time. It can’t be later than now.
