@@ -12,8 +12,14 @@ import treeIcon from "@frontend/assets/icons/tree.svg";
 import type { PurposeId } from "@frontend/lib/purposes.ts";
 
 export const Route = createFileRoute("/_member-check-in/check-in-purpose")({
-  staticData: { backTo: "/member-search" },
-  validateSearch: (search: Record<string, unknown>): { personId?: string } => ({
+  staticData: {
+    backTo: (search) => (search.visitor ? "/" : "/member-search"),
+  },
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { personId?: string; visitor?: boolean } => ({
+    visitor:
+      search.visitor === true || search.visitor === "true" ? true : undefined,
     personId:
       typeof search.personId === "string" &&
       search.personId.length > 0 &&
@@ -45,7 +51,7 @@ const PURPOSES: { id: PurposeId; title: string; icon: ReactNode }[] = [
 
 function CheckInPurpose() {
   const navigate = useNavigate();
-  const { personId } = Route.useSearch();
+  const { personId, visitor } = Route.useSearch();
   const member = useQuery(
     trpc.lookup.member.queryOptions(
       { personId: personId ?? "" },
@@ -111,11 +117,15 @@ function CheckInPurpose() {
         <Button
           size="lg"
           disabled={selected.length === 0 || (!!personId && !member.data)}
-          // TODO: pass `allFields: true` in the non-member flow so it shows the address field.
           onClick={() =>
             navigate({
               to: "/additional-info",
-              search: { purposes: selected, personId },
+              search: {
+                purposes: selected,
+                personId,
+                visitor,
+                allFields: visitor,
+              },
             })
           }
           className="w-full max-w-[332px] cursor-pointer rounded-md bg-white px-8 py-[18px] text-[22px] font-medium text-[#0B7285] shadow-[0_4px_4px_rgba(0,0,0,0.25)] disabled:cursor-not-allowed disabled:bg-white disabled:text-[#0B7285] sm:w-auto sm:max-w-none sm:bg-dark-green sm:px-12 sm:py-4 sm:text-[28px] sm:text-white sm:disabled:bg-[#efefef] sm:disabled:text-neutral-500"

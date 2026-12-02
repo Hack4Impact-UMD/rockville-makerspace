@@ -22,11 +22,17 @@ function Home() {
           title="Member"
           onClick={() => navigate({ to: "/member-search" })}
         />
-        <OptionButton title="Visitor" />
+        <OptionButton
+          title="Visitor"
+          onClick={() =>
+            navigate({ to: "/check-in-purpose", search: { visitor: true } })
+          }
+        />
         <OptionButton
           variant="outlined"
           className="sm:col-span-2"
           title="Check Out"
+          onClick={() => navigate({ to: "/check-out-purpose" })}
         />
       </div>
 
