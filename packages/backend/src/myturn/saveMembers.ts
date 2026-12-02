@@ -76,6 +76,9 @@ export async function saveImportedMembers(
   let created = 0;
   let updated = 0;
 
+  // each chunk is saved on its own. if a later chunk fails, the earlier ones
+  // stay saved and no summary comes back. that's ok for now since running the
+  // import again is safe, it just updates the members that were already saved.
   for (let start = 0; start < members.length; start += CHUNK_SIZE) {
     const chunk = members.slice(start, start + CHUNK_SIZE);
     const refs = chunk.map((m) => people.doc(personId.member(m.customerId)));

@@ -320,6 +320,15 @@ describe("parseMyTurnCsv", () => {
     ]);
   });
 
+  it("skips a Customer ID containing a slash", () => {
+    const result = parseMyTurnCsv(csv([{ ...MARIA, "Customer ID": "12/3" }]));
+
+    expect(result.members).toEqual([]);
+    expect(result.skipped).toEqual([
+      { row: 2, customerId: "12/3", reason: "Customer ID contains a slash" },
+    ]);
+  });
+
   it("skips a row with a missing name", () => {
     const result = parseMyTurnCsv(csv([{ ...MARIA, "Last Name": "" }]));
 

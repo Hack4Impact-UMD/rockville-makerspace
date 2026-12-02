@@ -171,6 +171,7 @@ export function parseMyTurnCsv(text: string): ParseResult {
 
     const reasons: string[] = [];
     if (customerId === "") reasons.push("missing Customer ID");
+    if (customerId.includes("/")) reasons.push("Customer ID contains a slash");
     if (firstName === "") reasons.push("missing first name");
     if (lastName === "") reasons.push("missing last name");
     if (rawEmail !== "" && email === null) {
