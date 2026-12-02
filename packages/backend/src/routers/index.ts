@@ -9,6 +9,7 @@ import {
 import { notesRouter } from "@backend/routers/notes.ts";
 import { lookupRouter } from "@backend/routers/lookup.ts";
 import { myturnRouter } from "@backend/myturn/router.ts";
+import { adminRouter } from "@backend/routers/admin.ts";
 
 export const appRouter = router({
   /** No token needed. Shows an arktype input shared through `@repo/common`. */
@@ -22,6 +23,7 @@ export const appRouter = router({
   lookup: lookupRouter,
   visits: visitsRouter,
   myturn: myturnRouter,
+  admin: adminRouter,
 });
 
 export type AppRouter = typeof appRouter;

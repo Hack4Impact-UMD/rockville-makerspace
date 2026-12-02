@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createCaller } from "@backend/routers/index.ts";
 import type { Context } from "@backend/trpc/context.ts";
 import type { Firestore } from "firebase-admin/firestore";
@@ -236,4 +236,127 @@ it("returns an empty array without querying Firestore for an incomplete phone nu
 
   expect(result).toEqual([]);
   expect(collectionCalled).toBe(false);
+});
+
+describe("read-only member lookup", () => {
+  function database(data?: Record<string, unknown>) {
+    const where = vi.fn<(...args: unknown[]) => object>().mockReturnThis();
+    const doc = { id: "myturn_1042", data: () => data };
+    const get = vi
+      .fn<() => Promise<unknown>>()
+      .mockResolvedValue({ docs: data ? [doc] : [] });
+    const query = {
+      where,
+      limit: vi.fn<(...args: unknown[]) => object>().mockReturnThis(),
+      get,
+    };
+    const db = {
+      collection: vi.fn<() => typeof query>(() => query),
+      runTransaction: vi.fn<() => void>(),
+      batch: vi.fn<() => void>(),
+    };
+    return { db, where, get };
+  }
+
+  it("normalizes a barcode for a public lookup and returns only the search summary", async () => {
+    const { db, where } = database({
+      personType: "member",
+      firstName: "Jane",
+      lastName: "Doe",
+      phone: "+13015551234",
+      email: "private@example.com",
+      checkedIn: true,
+      currentVisitId: "existing-visit",
+    });
+    const result = await caller(
+      null,
+      db as unknown as Firestore,
+    ).lookup.byBarcode({ barcode: " abc123 " });
+    expect(where).toHaveBeenCalledExactlyOnceWith(
+      "membership.barcode",
+      "==",
+      "ABC123",
+    );
+    expect(result).toEqual({
+      id: "myturn_1042",
+      personType: "member",
+      fullName: "Jane Doe",
+      phoneLast4: "1234",
+    });
+    expect(db.runTransaction).not.toHaveBeenCalled();
+    expect(db.batch).not.toHaveBeenCalled();
+    expect(db.collection).toHaveBeenCalledExactlyOnceWith("people");
+  });
+
+  it("returns null for an unknown barcode", async () => {
+    const { db } = database();
+    await expect(
+      caller(null, db as unknown as Firestore).lookup.byBarcode({
+        barcode: "UNKNOWN",
+      }),
+    ).resolves.toBeNull();
+  });
+
+  it("does not return non-members", async () => {
+    const { db } = database({
+      personType: "non-member",
+      firstName: "Guest",
+      lastName: "Person",
+    });
+    await expect(
+      caller(null, db as unknown as Firestore).lookup.byBarcode({
+        barcode: "OLD",
+      }),
+    ).resolves.toBeNull();
+  });
+
+  it("rejects an empty barcode before reading Firestore", async () => {
+    const { db } = database();
+    await expect(
+      caller(null, db as unknown as Firestore).lookup.byBarcode({
+        barcode: "",
+      }),
+    ).rejects.toThrow("barcode");
+    expect(db.collection).not.toHaveBeenCalled();
+  });
+
+  it("returns a member by document ID for direct navigation and refresh", async () => {
+    const get = vi.fn<() => Promise<unknown>>().mockResolvedValue({
+      id: "myturn_1042",
+      data: () => ({
+        personType: "member",
+        firstName: "Jane",
+        lastName: "Doe",
+        phone: null,
+      }),
+    });
+    const doc = vi.fn<() => { get: typeof get }>(() => ({ get }));
+    const db = {
+      collection: vi.fn<() => { doc: typeof doc }>(() => ({ doc })),
+    };
+    await expect(
+      caller(null, db as unknown as Firestore).lookup.member({
+        personId: "myturn_1042",
+      }),
+    ).resolves.toEqual({
+      id: "myturn_1042",
+      personType: "member",
+      fullName: "Jane Doe",
+      phoneLast4: null,
+    });
+    expect(doc).toHaveBeenCalledExactlyOnceWith("myturn_1042");
+  });
+
+  it("returns null for a missing member ID", async () => {
+    const db = {
+      collection: () => ({
+        doc: () => ({ get: () => Promise.resolve({ data: () => null }) }),
+      }),
+    };
+    await expect(
+      caller(null, db as unknown as Firestore).lookup.member({
+        personId: "missing",
+      }),
+    ).resolves.toBeNull();
+  });
 });

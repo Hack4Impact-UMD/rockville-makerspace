@@ -15,6 +15,7 @@ import { Route as CheckOutRouteRouteImport } from './routes/_check-out/route'
 import { Route as MemberCheckInRouteRouteImport } from './routes/_member-check-in/route'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as MembershipExpiredRouteImport } from './routes/membership-expired'
+import { Route as NoWifiRouteImport } from './routes/no-wifi'
 import { Route as RequestAccessRouteImport } from './routes/request-access'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as WaiverNeededRouteImport } from './routes/waiver-needed'
@@ -27,6 +28,7 @@ import { Route as MemberCheckInCheckInPurposeRouteImport } from './routes/_membe
 import { Route as MemberCheckInCheckedInRouteImport } from './routes/_member-check-in/checked-in'
 import { Route as MemberCheckInMemberSearchRouteImport } from './routes/_member-check-in/member-search'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedAdminBarcodesRouteImport } from './routes/_authenticated/admin/barcodes'
 import { Route as AuthenticatedAdminImportRouteImport } from './routes/_authenticated/admin/import'
 
 const IndexRoute = IndexRouteImport.update({
@@ -54,6 +56,11 @@ const DemoRoute = DemoRouteImport.update({
 const MembershipExpiredRoute = MembershipExpiredRouteImport.update({
   id: '/membership-expired',
   path: '/membership-expired',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NoWifiRoute = NoWifiRouteImport.update({
+  id: '/no-wifi',
+  path: '/no-wifi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RequestAccessRoute = RequestAccessRouteImport.update({
@@ -119,6 +126,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedAdminBarcodesRoute =
+  AuthenticatedAdminBarcodesRouteImport.update({
+    id: '/barcodes',
+    path: '/barcodes',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminImportRoute =
   AuthenticatedAdminImportRouteImport.update({
     id: '/import',
@@ -130,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/demo': typeof DemoRoute
   '/membership-expired': typeof MembershipExpiredRoute
+  '/no-wifi': typeof NoWifiRoute
   '/request-access': typeof RequestAccessRoute
   '/sign-in': typeof SignInRoute
   '/waiver-needed': typeof WaiverNeededRoute
@@ -141,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/check-in-purpose': typeof MemberCheckInCheckInPurposeRoute
   '/checked-in': typeof MemberCheckInCheckedInRoute
   '/member-search': typeof MemberCheckInMemberSearchRoute
+  '/admin/barcodes': typeof AuthenticatedAdminBarcodesRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -148,6 +163,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/demo': typeof DemoRoute
   '/membership-expired': typeof MembershipExpiredRoute
+  '/no-wifi': typeof NoWifiRoute
   '/request-access': typeof RequestAccessRoute
   '/sign-in': typeof SignInRoute
   '/waiver-needed': typeof WaiverNeededRoute
@@ -158,6 +174,7 @@ export interface FileRoutesByTo {
   '/check-in-purpose': typeof MemberCheckInCheckInPurposeRoute
   '/checked-in': typeof MemberCheckInCheckedInRoute
   '/member-search': typeof MemberCheckInMemberSearchRoute
+  '/admin/barcodes': typeof AuthenticatedAdminBarcodesRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
@@ -169,6 +186,7 @@ export interface FileRoutesById {
   '/_member-check-in': typeof MemberCheckInRouteRouteWithChildren
   '/demo': typeof DemoRoute
   '/membership-expired': typeof MembershipExpiredRoute
+  '/no-wifi': typeof NoWifiRoute
   '/request-access': typeof RequestAccessRoute
   '/sign-in': typeof SignInRoute
   '/waiver-needed': typeof WaiverNeededRoute
@@ -180,6 +198,7 @@ export interface FileRoutesById {
   '/_member-check-in/check-in-purpose': typeof MemberCheckInCheckInPurposeRoute
   '/_member-check-in/checked-in': typeof MemberCheckInCheckedInRoute
   '/_member-check-in/member-search': typeof MemberCheckInMemberSearchRoute
+  '/_authenticated/admin/barcodes': typeof AuthenticatedAdminBarcodesRoute
   '/_authenticated/admin/import': typeof AuthenticatedAdminImportRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -189,6 +208,7 @@ export interface FileRouteTypes {
     | '/'
     | '/demo'
     | '/membership-expired'
+    | '/no-wifi'
     | '/request-access'
     | '/sign-in'
     | '/waiver-needed'
@@ -200,6 +220,7 @@ export interface FileRouteTypes {
     | '/check-in-purpose'
     | '/checked-in'
     | '/member-search'
+    | '/admin/barcodes'
     | '/admin/import'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -207,6 +228,7 @@ export interface FileRouteTypes {
     | '/'
     | '/demo'
     | '/membership-expired'
+    | '/no-wifi'
     | '/request-access'
     | '/sign-in'
     | '/waiver-needed'
@@ -217,6 +239,7 @@ export interface FileRouteTypes {
     | '/check-in-purpose'
     | '/checked-in'
     | '/member-search'
+    | '/admin/barcodes'
     | '/admin/import'
     | '/admin'
   id:
@@ -227,6 +250,7 @@ export interface FileRouteTypes {
     | '/_member-check-in'
     | '/demo'
     | '/membership-expired'
+    | '/no-wifi'
     | '/request-access'
     | '/sign-in'
     | '/waiver-needed'
@@ -238,6 +262,7 @@ export interface FileRouteTypes {
     | '/_member-check-in/check-in-purpose'
     | '/_member-check-in/checked-in'
     | '/_member-check-in/member-search'
+    | '/_authenticated/admin/barcodes'
     | '/_authenticated/admin/import'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
@@ -249,6 +274,7 @@ export interface RootRouteChildren {
   MemberCheckInRouteRoute: typeof MemberCheckInRouteRouteWithChildren
   DemoRoute: typeof DemoRoute
   MembershipExpiredRoute: typeof MembershipExpiredRoute
+  NoWifiRoute: typeof NoWifiRoute
   RequestAccessRoute: typeof RequestAccessRoute
   SignInRoute: typeof SignInRoute
   WaiverNeededRoute: typeof WaiverNeededRoute
@@ -296,6 +322,13 @@ declare module '@tanstack/react-router' {
       path: '/membership-expired'
       fullPath: '/membership-expired'
       preLoaderRoute: typeof MembershipExpiredRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/no-wifi': {
+      id: '/no-wifi'
+      path: '/no-wifi'
+      fullPath: '/no-wifi'
+      preLoaderRoute: typeof NoWifiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/request-access': {
@@ -382,6 +415,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/barcodes': {
+      id: '/_authenticated/admin/barcodes'
+      path: '/barcodes'
+      fullPath: '/admin/barcodes'
+      preLoaderRoute: typeof AuthenticatedAdminBarcodesRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/import': {
       id: '/_authenticated/admin/import'
       path: '/import'
@@ -393,12 +433,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminBarcodesRoute: typeof AuthenticatedAdminBarcodesRoute
   AuthenticatedAdminImportRoute: typeof AuthenticatedAdminImportRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
+    AuthenticatedAdminBarcodesRoute: AuthenticatedAdminBarcodesRoute,
     AuthenticatedAdminImportRoute: AuthenticatedAdminImportRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   }
@@ -459,6 +501,7 @@ const rootRouteChildren: RootRouteChildren = {
   MemberCheckInRouteRoute: MemberCheckInRouteRouteWithChildren,
   DemoRoute: DemoRoute,
   MembershipExpiredRoute: MembershipExpiredRoute,
+  NoWifiRoute: NoWifiRoute,
   RequestAccessRoute: RequestAccessRoute,
   SignInRoute: SignInRoute,
   WaiverNeededRoute: WaiverNeededRoute,
