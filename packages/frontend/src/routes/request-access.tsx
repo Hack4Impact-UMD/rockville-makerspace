@@ -54,7 +54,7 @@ function RequestAccess() {
 
           <button
             type="submit"
-            className="mt-3 w-full rounded-xl bg-[#117889] cursor-pointer py-2 text-[25px] font-medium text-white shadow-md transition hover:bg-[#0e6573]"
+            className="mt-8 w-full rounded-xl bg-[#117889] cursor-pointer py-2 text-[25px] font-medium text-white shadow-md transition hover:bg-[#0e6573]"
           >
             Send Request
           </button>
