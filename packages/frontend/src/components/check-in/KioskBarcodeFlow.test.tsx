@@ -72,10 +72,9 @@ afterEach(() => {
 });
 
 describe("barcode member handoff", () => {
-  it("loads the selected member on the purpose screen and preserves their ID on Continue", async () => {
+  it("loads the selected member and their earlier purposes, and preserves both on Continue", async () => {
     show(PurposeRoute.options.component as ComponentType);
     expect(await screen.findByText("Checking in Jane Doe")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Seed library" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(navigate).toHaveBeenCalledWith({
       to: "/additional-info",

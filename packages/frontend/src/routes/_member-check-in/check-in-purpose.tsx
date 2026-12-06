@@ -8,6 +8,7 @@ import { ChoiceCardGroup } from "@frontend/components/check-in/ChoiceCardGroup.t
 import handHeartIcon from "@frontend/assets/icons/hand-heart.svg";
 import eventIcon from "@frontend/assets/icons/event.svg";
 import treeIcon from "@frontend/assets/icons/tree.svg";
+import { PURPOSE_IDS } from "@frontend/lib/purposes.ts";
 import type { PurposeId } from "@frontend/lib/purposes.ts";
 
 export const Route = createFileRoute("/_member-check-in/check-in-purpose")({
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/_member-check-in/check-in-purpose")({
   },
   validateSearch: (
     search: Record<string, unknown>,
-  ): { personId?: string; visitor?: boolean } => ({
+  ): { personId?: string; visitor?: boolean; purposes?: PurposeId[] } => ({
     visitor:
       search.visitor === true || search.visitor === "true" ? true : undefined,
     personId:
@@ -26,6 +27,11 @@ export const Route = createFileRoute("/_member-check-in/check-in-purpose")({
       !search.personId.includes("/")
         ? search.personId
         : undefined,
+    purposes: Array.isArray(search.purposes)
+      ? search.purposes.filter((p): p is PurposeId =>
+          PURPOSE_IDS.includes(p as PurposeId),
+        )
+      : undefined,
   }),
   component: CheckInPurpose,
 });
@@ -50,14 +56,14 @@ const PURPOSES: { id: PurposeId; title: string; icon: ReactNode }[] = [
 
 function CheckInPurpose() {
   const navigate = useNavigate();
-  const { personId, visitor } = Route.useSearch();
+  const { personId, visitor, purposes = [] } = Route.useSearch();
   const member = useQuery(
     trpc.lookup.member.queryOptions(
       { personId: personId ?? "" },
       { enabled: !!personId },
     ),
   );
-  const [selected, setSelected] = useState<PurposeId[]>([]);
+  const [selected, setSelected] = useState<PurposeId[]>(purposes);
 
   const toggle = (id: PurposeId) =>
     setSelected((prev) =>

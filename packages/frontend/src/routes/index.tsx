@@ -32,7 +32,7 @@ function Home() {
           variant="outlined"
           className="sm:col-span-2"
           title="Check Out"
-          onClick={() => navigate({ to: "/check-out-purpose" })}
+          onClick={() => navigate({ to: "/check-out-search" })}
         />
       </div>
 

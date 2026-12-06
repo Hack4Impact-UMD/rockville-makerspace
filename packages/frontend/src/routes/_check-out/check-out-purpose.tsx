@@ -10,15 +10,26 @@ import peopleIcon from "@frontend/assets/icons/people.svg";
 import flagIcon from "@frontend/assets/icons/flag.svg";
 
 interface CheckOutPurposeSearch {
+  personId?: string;
+  name?: string;
   /** Purpose ids chosen at check-in, e.g. `?purposes=volunteering,event`. */
   purposes?: string[];
 }
 
 export const Route = createFileRoute("/_check-out/check-out-purpose")({
-  staticData: { backTo: "/" },
+  staticData: { backTo: "/check-out-search" },
   validateSearch: (search: Record<string, unknown>): CheckOutPurposeSearch => ({
-    purposes:
-      typeof search.purposes === "string"
+    personId:
+      typeof search.personId === "string" &&
+      search.personId.length > 0 &&
+      search.personId.length <= 200 &&
+      !search.personId.includes("/")
+        ? search.personId
+        : undefined,
+    name: typeof search.name === "string" ? search.name : undefined,
+    purposes: Array.isArray(search.purposes)
+      ? search.purposes.filter((p): p is string => typeof p === "string")
+      : typeof search.purposes === "string"
         ? search.purposes.split(",").filter(Boolean)
         : undefined,
   }),
@@ -55,7 +66,7 @@ const PURPOSES = [
 
 function CheckOutPurpose() {
   const navigate = useNavigate();
-  const { purposes = [] } = Route.useSearch();
+  const { purposes = [], personId, name } = Route.useSearch();
   // TODO: once check-in saves its selection on the visit, pre-select from the
   // member's open visit instead of the `purposes` search param.
   const [selected, setSelected] = useState<string[]>(() =>
@@ -76,6 +87,7 @@ function CheckOutPurpose() {
         Tap to select everything you did during your visit. We&apos;ve selected
         what you chose when you checked in.
       </p>
+      {name && <p className="mt-4 text-xl">Checking out {name}</p>}
       <ChoiceCardGroup className="mt-6">
         {PURPOSES.map(({ id, title, icon }) => (
           <ChoiceCard
@@ -97,7 +109,12 @@ function CheckOutPurpose() {
           shape="square"
           disabled={selected.length === 0}
           // TODO: save `selected` to the visit on check-out.
-          onClick={() => navigate({ to: "/checked-out" })}
+          onClick={() =>
+            navigate({
+              to: "/checked-out",
+              search: { personId, name, purposes: selected },
+            })
+          }
           className="cursor-pointer px-12 text-[28px] shadow-[0_4px_4px_rgba(0,0,0,0.25)]"
         >
           Continue

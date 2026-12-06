@@ -22,6 +22,7 @@ import { Route as WaiverNeededRouteImport } from './routes/waiver-needed'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedNotesRouteImport } from './routes/_authenticated/notes'
 import { Route as CheckOutCheckOutPurposeRouteImport } from './routes/_check-out/check-out-purpose'
+import { Route as CheckOutCheckOutSearchRouteImport } from './routes/_check-out/check-out-search'
 import { Route as CheckOutCheckedOutRouteImport } from './routes/_check-out/checked-out'
 import { Route as MemberCheckInAdditionalInfoRouteImport } from './routes/_member-check-in/additional-info'
 import { Route as MemberCheckInCheckInPurposeRouteImport } from './routes/_member-check-in/check-in-purpose'
@@ -92,6 +93,11 @@ const CheckOutCheckOutPurposeRoute = CheckOutCheckOutPurposeRouteImport.update({
   path: '/check-out-purpose',
   getParentRoute: () => CheckOutRouteRoute,
 } as any)
+const CheckOutCheckOutSearchRoute = CheckOutCheckOutSearchRouteImport.update({
+  id: '/check-out-search',
+  path: '/check-out-search',
+  getParentRoute: () => CheckOutRouteRoute,
+} as any)
 const CheckOutCheckedOutRoute = CheckOutCheckedOutRouteImport.update({
   id: '/checked-out',
   path: '/checked-out',
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/notes': typeof AuthenticatedNotesRoute
   '/check-out-purpose': typeof CheckOutCheckOutPurposeRoute
+  '/check-out-search': typeof CheckOutCheckOutSearchRoute
   '/checked-out': typeof CheckOutCheckedOutRoute
   '/additional-info': typeof MemberCheckInAdditionalInfoRoute
   '/check-in-purpose': typeof MemberCheckInCheckInPurposeRoute
@@ -161,6 +168,7 @@ export interface FileRoutesByTo {
   '/waiver-needed': typeof WaiverNeededRoute
   '/notes': typeof AuthenticatedNotesRoute
   '/check-out-purpose': typeof CheckOutCheckOutPurposeRoute
+  '/check-out-search': typeof CheckOutCheckOutSearchRoute
   '/checked-out': typeof CheckOutCheckedOutRoute
   '/additional-info': typeof MemberCheckInAdditionalInfoRoute
   '/check-in-purpose': typeof MemberCheckInCheckInPurposeRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/notes': typeof AuthenticatedNotesRoute
   '/_check-out/check-out-purpose': typeof CheckOutCheckOutPurposeRoute
+  '/_check-out/check-out-search': typeof CheckOutCheckOutSearchRoute
   '/_check-out/checked-out': typeof CheckOutCheckedOutRoute
   '/_member-check-in/additional-info': typeof MemberCheckInAdditionalInfoRoute
   '/_member-check-in/check-in-purpose': typeof MemberCheckInCheckInPurposeRoute
@@ -205,6 +214,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/notes'
     | '/check-out-purpose'
+    | '/check-out-search'
     | '/checked-out'
     | '/additional-info'
     | '/check-in-purpose'
@@ -223,6 +233,7 @@ export interface FileRouteTypes {
     | '/waiver-needed'
     | '/notes'
     | '/check-out-purpose'
+    | '/check-out-search'
     | '/checked-out'
     | '/additional-info'
     | '/check-in-purpose'
@@ -245,6 +256,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/_authenticated/notes'
     | '/_check-out/check-out-purpose'
+    | '/_check-out/check-out-search'
     | '/_check-out/checked-out'
     | '/_member-check-in/additional-info'
     | '/_member-check-in/check-in-purpose'
@@ -360,6 +372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckOutCheckOutPurposeRouteImport
       parentRoute: typeof CheckOutRouteRoute
     }
+    '/_check-out/check-out-search': {
+      id: '/_check-out/check-out-search'
+      path: '/check-out-search'
+      fullPath: '/check-out-search'
+      preLoaderRoute: typeof CheckOutCheckOutSearchRouteImport
+      parentRoute: typeof CheckOutRouteRoute
+    }
     '/_check-out/checked-out': {
       id: '/_check-out/checked-out'
       path: '/checked-out'
@@ -443,11 +462,13 @@ const AuthenticatedRouteRouteWithChildren =
 
 interface CheckOutRouteRouteChildren {
   CheckOutCheckOutPurposeRoute: typeof CheckOutCheckOutPurposeRoute
+  CheckOutCheckOutSearchRoute: typeof CheckOutCheckOutSearchRoute
   CheckOutCheckedOutRoute: typeof CheckOutCheckedOutRoute
 }
 
 const CheckOutRouteRouteChildren: CheckOutRouteRouteChildren = {
   CheckOutCheckOutPurposeRoute: CheckOutCheckOutPurposeRoute,
+  CheckOutCheckOutSearchRoute: CheckOutCheckOutSearchRoute,
   CheckOutCheckedOutRoute: CheckOutCheckedOutRoute,
 }
 

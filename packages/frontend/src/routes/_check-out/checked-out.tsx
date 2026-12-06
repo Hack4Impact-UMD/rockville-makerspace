@@ -6,14 +6,20 @@ import { TimeEditSheet } from "@frontend/components/check-in/TimeEditSheet.tsx";
 export const Route = createFileRoute("/_check-out/checked-out")({
   // TODO: the member's name will come from the check-out flow once the backend
   // is wired up. Until then it is passed as ?name=... for previewing
-  validateSearch: (search: Record<string, unknown>): { name?: string } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { personId?: string; name?: string; purposes?: string[] } => ({
+    personId: typeof search.personId === "string" ? search.personId : undefined,
     name: typeof search.name === "string" ? search.name : undefined,
+    purposes: Array.isArray(search.purposes)
+      ? search.purposes.filter((p): p is string => typeof p === "string")
+      : undefined,
   }),
   component: CheckedOutPage,
 });
 
 function CheckedOutPage() {
-  const { name } = Route.useSearch();
+  const search = Route.useSearch();
   const navigate = useNavigate();
   // TODO: use the recorded check-out time once check-outs are saved
   const [checkedOutAt, setCheckedOutAt] = useState(() => new Date());
@@ -22,9 +28,9 @@ function CheckedOutPage() {
   return (
     <>
       <CheckedOut
-        firstName={name}
+        firstName={search.name?.split(" ")[0]}
         checkedOutAt={checkedOutAt}
-        onGoBack={() => void navigate({ to: "/check-out-purpose" })}
+        onGoBack={() => void navigate({ to: "/check-out-purpose", search })}
         onDone={() => void navigate({ to: "/" })}
         onEditTime={() => setEditing(true)}
         paused={editing}

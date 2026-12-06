@@ -126,6 +126,32 @@ describe("lookupRouter", () => {
       },
     ]);
   });
+
+  it("filters to checked-in people of any type when checkedIn is set", async () => {
+    const wheres: unknown[][] = [];
+    const mockQuery = {
+      where(...args: unknown[]) {
+        wheres.push(args);
+        return this;
+      },
+      limit() {
+        return this;
+      },
+      get() {
+        return { docs: [] };
+      },
+    };
+    const mockCtx = { collection: () => mockQuery };
+
+    const testCaller = caller(null, mockCtx as unknown as Firestore);
+    await testCaller.lookup.search({ query: "Jane", checkedIn: true });
+
+    expect(wheres).toEqual([
+      ["nameKey", ">=", "jane"],
+      ["nameKey", "<", "jane\uf8ff"],
+      ["checkedIn", "==", true],
+    ]);
+  });
 });
 
 it("searches by normalized phone number", async () => {
