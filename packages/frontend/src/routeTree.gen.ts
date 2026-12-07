@@ -30,6 +30,7 @@ import { Route as MemberCheckInCheckedInRouteImport } from './routes/_member-che
 import { Route as MemberCheckInMemberSearchRouteImport } from './routes/_member-check-in/member-search'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminBarcodesRouteImport } from './routes/_authenticated/admin/barcodes'
+import { Route as AuthenticatedAdminImportRouteImport } from './routes/_authenticated/admin/import'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -137,6 +138,12 @@ const AuthenticatedAdminBarcodesRoute =
     path: '/barcodes',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminImportRoute =
+  AuthenticatedAdminImportRouteImport.update({
+    id: '/import',
+    path: '/import',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -156,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/checked-in': typeof MemberCheckInCheckedInRoute
   '/member-search': typeof MemberCheckInMemberSearchRoute
   '/admin/barcodes': typeof AuthenticatedAdminBarcodesRoute
+  '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -175,6 +183,7 @@ export interface FileRoutesByTo {
   '/checked-in': typeof MemberCheckInCheckedInRoute
   '/member-search': typeof MemberCheckInMemberSearchRoute
   '/admin/barcodes': typeof AuthenticatedAdminBarcodesRoute
+  '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -199,6 +208,7 @@ export interface FileRoutesById {
   '/_member-check-in/checked-in': typeof MemberCheckInCheckedInRoute
   '/_member-check-in/member-search': typeof MemberCheckInMemberSearchRoute
   '/_authenticated/admin/barcodes': typeof AuthenticatedAdminBarcodesRoute
+  '/_authenticated/admin/import': typeof AuthenticatedAdminImportRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -221,6 +231,7 @@ export interface FileRouteTypes {
     | '/checked-in'
     | '/member-search'
     | '/admin/barcodes'
+    | '/admin/import'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -240,6 +251,7 @@ export interface FileRouteTypes {
     | '/checked-in'
     | '/member-search'
     | '/admin/barcodes'
+    | '/admin/import'
     | '/admin'
   id:
     | '__root__'
@@ -263,6 +275,7 @@ export interface FileRouteTypes {
     | '/_member-check-in/checked-in'
     | '/_member-check-in/member-search'
     | '/_authenticated/admin/barcodes'
+    | '/_authenticated/admin/import'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -428,17 +441,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBarcodesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/import': {
+      id: '/_authenticated/admin/import'
+      path: '/import'
+      fullPath: '/admin/import'
+      preLoaderRoute: typeof AuthenticatedAdminImportRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
   }
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminBarcodesRoute: typeof AuthenticatedAdminBarcodesRoute
+  AuthenticatedAdminImportRoute: typeof AuthenticatedAdminImportRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
     AuthenticatedAdminBarcodesRoute: AuthenticatedAdminBarcodesRoute,
+    AuthenticatedAdminImportRoute: AuthenticatedAdminImportRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   }
 
