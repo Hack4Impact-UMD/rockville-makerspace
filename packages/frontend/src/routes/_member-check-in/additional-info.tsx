@@ -86,13 +86,17 @@ function AdditionalInfo() {
     (!isEvent || (event !== "" && isInstructor !== "")) &&
     (!isVolunteering || volunteerFor !== "");
 
+  // TODO: the name comes from the URL until check-ins are saved.
+  const goToCheckedIn = () =>
+    void navigate({ to: "/checked-in", search: { name: fullName.trim() } });
+
   const handleContinue = () => {
     if (allFields && address.trim() === "") {
       setShowSkipConfirm(true);
       return;
     }
 
-    navigate({ to: "/checked-in" });
+    goToCheckedIn();
   };
 
   return (
@@ -300,7 +304,7 @@ function AdditionalInfo() {
 
               <button
                 type="button"
-                onClick={() => navigate({ to: "/checked-in" })}
+                onClick={goToCheckedIn}
                 className="cursor-pointer rounded-[10px] border-[1.5px] border-warning bg-white px-6 py-3 text-base leading-none font-medium text-warning shadow-sm transition-all duration-150 hover:scale-105 hover:px-8 hover:py-4 hover:shadow-md active:scale-95 active:shadow-sm sm:text-xl lg:px-[32px] lg:py-[18px] lg:text-2xl"
               >
                 Skip anyway
