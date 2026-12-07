@@ -15,6 +15,14 @@
         { "fieldPath": "personType", "order": "ASCENDING" },
         { "fieldPath": "nameKey", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "people",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "checkedIn", "order": "ASCENDING" },
+        { "fieldPath": "nameKey", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

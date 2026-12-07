@@ -3,17 +3,23 @@ import { trpc } from "@frontend/lib/trpc.ts";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Button } from "@frontend/components/ui/Button.tsx";
 import { ChoiceCard } from "@frontend/components/check-in/ChoiceCard.tsx";
 import { ChoiceCardGroup } from "@frontend/components/check-in/ChoiceCardGroup.tsx";
 import handHeartIcon from "@frontend/assets/icons/hand-heart.svg";
 import eventIcon from "@frontend/assets/icons/event.svg";
 import treeIcon from "@frontend/assets/icons/tree.svg";
+import { PURPOSE_IDS } from "@frontend/lib/purposes.ts";
 import type { PurposeId } from "@frontend/lib/purposes.ts";
 
 export const Route = createFileRoute("/_member-check-in/check-in-purpose")({
-  staticData: { backTo: "/member-search" },
-  validateSearch: (search: Record<string, unknown>): { personId?: string } => ({
+  staticData: {
+    backTo: (search) => (search.visitor ? "/" : "/member-search"),
+  },
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { personId?: string; visitor?: boolean; purposes?: PurposeId[] } => ({
+    visitor:
+      search.visitor === true || search.visitor === "true" ? true : undefined,
     personId:
       typeof search.personId === "string" &&
       search.personId.length > 0 &&
@@ -21,6 +27,11 @@ export const Route = createFileRoute("/_member-check-in/check-in-purpose")({
       !search.personId.includes("/")
         ? search.personId
         : undefined,
+    purposes: Array.isArray(search.purposes)
+      ? search.purposes.filter((p): p is PurposeId =>
+          PURPOSE_IDS.includes(p as PurposeId),
+        )
+      : undefined,
   }),
   component: CheckInPurpose,
 });
@@ -45,14 +56,14 @@ const PURPOSES: { id: PurposeId; title: string; icon: ReactNode }[] = [
 
 function CheckInPurpose() {
   const navigate = useNavigate();
-  const { personId } = Route.useSearch();
+  const { personId, visitor, purposes = [] } = Route.useSearch();
   const member = useQuery(
     trpc.lookup.member.queryOptions(
       { personId: personId ?? "" },
       { enabled: !!personId },
     ),
   );
-  const [selected, setSelected] = useState<PurposeId[]>([]);
+  const [selected, setSelected] = useState<PurposeId[]>(purposes);
 
   const toggle = (id: PurposeId) =>
     setSelected((prev) =>
@@ -103,25 +114,26 @@ function CheckInPurpose() {
       </ChoiceCardGroup>
 
       {/* Continue button */}
-      {/* TODO: use Button's variant/color/shape props instead of className overrides
-          (see check-out-purpose.tsx). The overrides fight Button's defaults
-          (bg-dark-cyan, border-dark-cyan, rounded-full); the white mobile style
-          likely needs a new `white` color in Button. */}
+      {/* Plain button: Button's default text-white hides the teal mobile text. */}
       <div className="mt-auto flex justify-center px-7 pt-6 pb-6 sm:justify-end sm:px-0 sm:pt-10 sm:pb-0">
-        <Button
-          size="lg"
+        <button
+          type="button"
           disabled={selected.length === 0 || (!!personId && !member.data)}
-          // TODO: pass `allFields: true` in the non-member flow so it shows the address field.
           onClick={() =>
             navigate({
               to: "/additional-info",
-              search: { purposes: selected, personId },
+              search: {
+                purposes: selected,
+                personId,
+                visitor,
+                allFields: visitor,
+              },
             })
           }
-          className="w-full max-w-[332px] cursor-pointer rounded-md bg-white px-8 py-[18px] text-[22px] font-medium text-[#0B7285] shadow-[0_4px_4px_rgba(0,0,0,0.25)] disabled:cursor-not-allowed disabled:bg-white disabled:text-[#0B7285] sm:w-auto sm:max-w-none sm:bg-dark-green sm:px-12 sm:py-4 sm:text-[28px] sm:text-white sm:disabled:bg-[#efefef] sm:disabled:text-neutral-500"
+          className="inline-flex w-full max-w-[332px] cursor-pointer items-center justify-center rounded-md bg-white px-8 py-[18px] text-[22px] font-medium text-[#0B7285] shadow-[0_4px_4px_rgba(0,0,0,0.25)] disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-white disabled:text-[#0B7285] sm:w-auto sm:max-w-none sm:bg-dark-green sm:px-12 sm:py-4 sm:text-[28px] sm:text-white sm:disabled:bg-[#efefef] sm:disabled:text-neutral-500"
         >
           Continue
-        </Button>
+        </button>
       </div>
     </main>
   );

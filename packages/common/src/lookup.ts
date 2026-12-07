@@ -6,6 +6,8 @@ export const personSearchInput = type({
   /** At least 2 characters, so a single letter can't list everyone. */
   query: "2 <= string <= 50",
   "personType?": personType,
+  /** Only people who are currently checked in, for check-out. */
+  "checkedIn?": "true",
 });
 export type PersonSearchInput = typeof personSearchInput.infer;
 

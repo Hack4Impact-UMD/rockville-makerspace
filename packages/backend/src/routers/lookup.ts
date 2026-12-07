@@ -91,6 +91,10 @@ export const lookupRouter = router({
         query = query.where("personType", "==", input.personType);
       }
 
+      if (input.checkedIn) {
+        query = query.where("checkedIn", "==", true);
+      }
+
       const snapshot = await query.limit(10).get();
 
       return snapshot.docs.map((doc): PersonSearchResult => {

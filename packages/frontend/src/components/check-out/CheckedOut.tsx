@@ -21,6 +21,7 @@ export function CheckedOut({
   onGoBack,
   onDone,
   onEditTime,
+  paused = false,
 }: {
   /** Left out until the check-out flow knows who is checking out. */
   firstName?: string;
@@ -28,8 +29,9 @@ export function CheckedOut({
   onGoBack: () => void;
   onDone: () => void;
   onEditTime: () => void;
+  paused?: boolean;
 }) {
-  const secondsLeft = useCountdown(AUTO_RETURN_SECONDS, onDone);
+  const secondsLeft = useCountdown(AUTO_RETURN_SECONDS, onDone, paused);
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-16 px-28 py-10 text-white">
