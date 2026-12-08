@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useCountdown } from "@frontend/lib/useCountdown.ts";
 import { TimeEditSheet } from "@frontend/components/check-in/TimeEditSheet.tsx";
+import { validateCheckInSearch } from "@frontend/lib/checkInSearch.ts";
 
 const AUTO_RETURN_SECONDS = 30;
 
@@ -11,16 +12,14 @@ const timeFormat = new Intl.DateTimeFormat("en-US", {
 });
 
 export const Route = createFileRoute("/_member-check-in/checked-in")({
-  // TODO: the name comes from the URL until check-ins are saved.
-  validateSearch: (search: Record<string, unknown>): { name?: string } => ({
-    name: typeof search.name === "string" ? search.name : undefined,
-  }),
+  // TODO: the name and answers come from the URL until check-ins are saved.
+  validateSearch: validateCheckInSearch,
   component: CheckedIn,
 });
 
 function CheckedIn() {
-  const { name } = Route.useSearch();
-  const firstName = name?.trim().split(/\s+/)[0];
+  const search = Route.useSearch();
+  const firstName = search.name?.trim().split(/\s+/)[0];
   const navigate = useNavigate();
   const goHome = () => void navigate({ to: "/" });
 
@@ -104,7 +103,7 @@ function CheckedIn() {
         {/* TODO: replace with standardized buttons from task 10 */}
         <button
           type="button"
-          onClick={() => void navigate({ to: "/additional-info" })}
+          onClick={() => void navigate({ to: "/additional-info", search })}
           className="w-full cursor-pointer rounded-[10px] bg-white px-4 py-3 text-center text-xl font-medium text-dark-cyan shadow-[0_4px_4px_rgba(0,0,0,0.25),0_4px_14px_rgba(0,0,0,0.25)] outline-[1.5px] -outline-offset-[1.5px] outline-dark-cyan hover:bg-cyan-50 sm:w-auto sm:px-8 sm:py-4 sm:text-3xl"
         >
           Go back and fix check in
