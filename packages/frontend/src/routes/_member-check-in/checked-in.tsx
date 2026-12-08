@@ -11,10 +11,16 @@ const timeFormat = new Intl.DateTimeFormat("en-US", {
 });
 
 export const Route = createFileRoute("/_member-check-in/checked-in")({
+  // TODO: the name comes from the URL until check-ins are saved.
+  validateSearch: (search: Record<string, unknown>): { name?: string } => ({
+    name: typeof search.name === "string" ? search.name : undefined,
+  }),
   component: CheckedIn,
 });
 
 function CheckedIn() {
+  const { name } = Route.useSearch();
+  const firstName = name?.trim().split(/\s+/)[0];
   const navigate = useNavigate();
   const goHome = () => void navigate({ to: "/" });
 
@@ -42,7 +48,9 @@ function CheckedIn() {
         </svg>
 
         <h1 className="text-[40px] leading-tight font-bold sm:text-6xl">
-          You’re all checked in, Priya!
+          {firstName
+            ? `You’re all checked in, ${firstName}!`
+            : "You’re all checked in!"}
         </h1>
 
         <div className="flex items-center gap-3 sm:gap-4">
