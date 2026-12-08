@@ -4,15 +4,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useRef } from "react";
 import { Dropdown } from "@frontend/components/ui/Dropdown.tsx";
 import { Button } from "@frontend/components/ui/Button.tsx";
-import { PURPOSE_IDS } from "@frontend/lib/purposes.ts";
-import type { PurposeId } from "@frontend/lib/purposes.ts";
-
-interface AdditionalInfoSearch {
-  allFields?: boolean;
-  personId?: string;
-  visitor?: boolean;
-  purposes?: PurposeId[];
-}
+import { validateCheckInSearch } from "@frontend/lib/checkInSearch.ts";
 
 // TODO: this is hardcoded for now, but in the future
 //       it should come from the admin side
@@ -22,26 +14,7 @@ const YES_NO = ["Yes", "No"];
 
 export const Route = createFileRoute("/_member-check-in/additional-info")({
   staticData: { backTo: "/check-in-purpose", backKeepsSearch: true },
-  validateSearch: (search: Record<string, unknown>): AdditionalInfoSearch => ({
-    visitor:
-      search.visitor === true || search.visitor === "true" ? true : undefined,
-    personId:
-      typeof search.personId === "string" &&
-      search.personId.length > 0 &&
-      search.personId.length <= 200 &&
-      !search.personId.includes("/")
-        ? search.personId
-        : undefined,
-    allFields:
-      search.allFields === true || search.allFields === "true"
-        ? true
-        : undefined,
-    purposes: Array.isArray(search.purposes)
-      ? search.purposes.filter((p): p is PurposeId =>
-          PURPOSE_IDS.includes(p as PurposeId),
-        )
-      : undefined,
-  }),
+  validateSearch: validateCheckInSearch,
   component: AdditionalInfo,
 });
 
@@ -49,7 +22,8 @@ export const Route = createFileRoute("/_member-check-in/additional-info")({
 function AdditionalInfo() {
   const navigate = useNavigate();
 
-  const { allFields, purposes = [], personId } = Route.useSearch();
+  const search = Route.useSearch();
+  const { allFields, purposes = [], personId, visitor } = search;
 
   const member = useQuery(
     trpc.lookup.member.queryOptions(
@@ -61,16 +35,18 @@ function AdditionalInfo() {
   const isEvent = purposes.includes("event");
   const isVolunteering = purposes.includes("volunteering");
 
-  const [groupSize, setGroupSize] = useState("");
-  const [event, setEvent] = useState("");
-  const [isInstructor, setIsInstructor] = useState("");
-  const [volunteerFor, setVolunteerFor] = useState("");
-  const [enteredName, setEnteredName] = useState<string | null>(null);
+  const [groupSize, setGroupSize] = useState(search.groupSize ?? "");
+  const [event, setEvent] = useState(search.event ?? "");
+  const [isInstructor, setIsInstructor] = useState(search.isInstructor ?? "");
+  const [volunteerFor, setVolunteerFor] = useState(search.volunteerFor ?? "");
+  const [enteredName, setEnteredName] = useState<string | null>(
+    search.name ?? null,
+  );
   const fullName = enteredName ?? member.data?.fullName ?? "";
   // Any letter in any language (José, Zoë, Nguyễn), plus spaces, apostrophes,
   // periods and hyphens (O'Brien, St. John, Mary-Jane).
   const hasInvalidName = /[^\p{L}\p{M}\s'’.-]/u.test(fullName);
-  const [address, setAddress] = useState("");
+  const [address, setAddress] = useState(search.address ?? "");
   const [showSkipConfirm, setShowSkipConfirm] = useState(false);
 
   const addressRef = useRef<HTMLInputElement>(null);
@@ -86,9 +62,25 @@ function AdditionalInfo() {
     (!isEvent || (event !== "" && isInstructor !== "")) &&
     (!isVolunteering || volunteerFor !== "");
 
-  // TODO: the name comes from the URL until check-ins are saved.
+  // Everything entered rides along in the URL so checked-in can show the name
+  // and "Go back and fix check in" can restore the form.
+  // TODO: save the visit instead once check-ins are stored.
   const goToCheckedIn = () =>
-    void navigate({ to: "/checked-in", search: { name: fullName.trim() } });
+    void navigate({
+      to: "/checked-in",
+      search: {
+        personId,
+        visitor,
+        allFields,
+        purposes,
+        groupSize: groupSize || undefined,
+        event: (isEvent && event) || undefined,
+        isInstructor: (isEvent && isInstructor) || undefined,
+        volunteerFor: (isVolunteering && volunteerFor) || undefined,
+        name: fullName.trim() || undefined,
+        address: address.trim() || undefined,
+      },
+    });
 
   const handleContinue = () => {
     if (allFields && address.trim() === "") {
