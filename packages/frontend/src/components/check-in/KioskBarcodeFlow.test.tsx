@@ -19,7 +19,9 @@ const { lookup, navigate, state } = vi.hoisted(() => ({
       }) => Promise<{ id: string; fullName: string } | null>
     >(),
   navigate: vi.fn<(options: object) => void>(),
-  state: { search: { personId: "myturn_1042", purposes: ["seed-library"] } },
+  state: {
+    search: { personId: "myturn_1042", purposes: ["seed-library"] } as object,
+  },
 }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: object) => ({
@@ -99,5 +101,37 @@ describe("barcode member handoff", () => {
     fireEvent.click(screen.getByRole("button", { name: "Seed library" }));
     expect(screen.getByRole("button", { name: "Continue" })).toBeDisabled();
     expect(navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe("purpose options", () => {
+  const memberSearch = state.search;
+  afterEach(() => {
+    state.search = memberSearch;
+  });
+
+  it("shows visitors every option, like check-out", () => {
+    state.search = { visitor: true };
+    show(PurposeRoute.options.component as ComponentType);
+    for (const name of [
+      "Volunteering",
+      "Event",
+      "Guest of Member",
+      "Seed library",
+      "Tour",
+    ]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("keeps members to their three options", () => {
+    show(PurposeRoute.options.component as ComponentType);
+    expect(
+      screen.getByRole("button", { name: "Seed library" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Guest of Member" }),
+    ).toBeNull();
+    expect(screen.queryByRole("button", { name: "Tour" })).toBeNull();
   });
 });

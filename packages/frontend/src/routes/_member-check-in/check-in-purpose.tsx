@@ -1,14 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { trpc } from "@frontend/lib/trpc.ts";
 import { useState } from "react";
-import type { ReactNode } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChoiceCard } from "@frontend/components/check-in/ChoiceCard.tsx";
 import { ChoiceCardGroup } from "@frontend/components/check-in/ChoiceCardGroup.tsx";
-import handHeartIcon from "@frontend/assets/icons/hand-heart.svg";
-import eventIcon from "@frontend/assets/icons/event.svg";
-import treeIcon from "@frontend/assets/icons/tree.svg";
-import { PURPOSE_IDS } from "@frontend/lib/purposes.ts";
+import { PURPOSE_OPTIONS } from "@frontend/lib/purposeOptions.tsx";
+import { MEMBER_PURPOSE_IDS, PURPOSE_IDS } from "@frontend/lib/purposes.ts";
 import type { PurposeId } from "@frontend/lib/purposes.ts";
 
 export const Route = createFileRoute("/_member-check-in/check-in-purpose")({
@@ -36,23 +33,10 @@ export const Route = createFileRoute("/_member-check-in/check-in-purpose")({
   component: CheckInPurpose,
 });
 
-const PURPOSES: { id: PurposeId; title: string; icon: ReactNode }[] = [
-  {
-    id: "volunteering",
-    title: "Volunteering",
-    icon: <img src={handHeartIcon} alt="" />,
-  },
-  {
-    id: "event",
-    title: "Event",
-    icon: <img src={eventIcon} alt="" />,
-  },
-  {
-    id: "seed-library",
-    title: "Seed library",
-    icon: <img src={treeIcon} alt="" />,
-  },
-];
+// Members see their usual three; visitors see every option, like check-out.
+const MEMBER_PURPOSES = PURPOSE_OPTIONS.filter(({ id }) =>
+  MEMBER_PURPOSE_IDS.includes(id),
+);
 
 function CheckInPurpose() {
   const navigate = useNavigate();
@@ -63,7 +47,11 @@ function CheckInPurpose() {
       { enabled: !!personId },
     ),
   );
-  const [selected, setSelected] = useState<PurposeId[]>(purposes);
+  const options = visitor ? PURPOSE_OPTIONS : MEMBER_PURPOSES;
+  // Drop any purpose from the URL that this screen doesn't show.
+  const [selected, setSelected] = useState<PurposeId[]>(() =>
+    purposes.filter((id) => options.some((option) => option.id === id)),
+  );
 
   const toggle = (id: PurposeId) =>
     setSelected((prev) =>
@@ -100,7 +88,7 @@ function CheckInPurpose() {
 
       {/* Purpose cards */}
       <ChoiceCardGroup className="mt-4 sm:mt-6">
-        {PURPOSES.map(({ id, title, icon }) => (
+        {options.map(({ id, title, icon }) => (
           <ChoiceCard
             key={id}
             title={title}
