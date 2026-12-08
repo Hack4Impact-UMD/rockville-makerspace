@@ -3,11 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Button } from "@frontend/components/ui/Button.tsx";
 import { ChoiceCard } from "@frontend/components/check-in/ChoiceCard.tsx";
 import { ChoiceCardGroup } from "@frontend/components/check-in/ChoiceCardGroup.tsx";
-import handHeartIcon from "@frontend/assets/icons/hand-heart.svg";
-import eventIcon from "@frontend/assets/icons/event.svg";
-import treeIcon from "@frontend/assets/icons/tree.svg";
-import peopleIcon from "@frontend/assets/icons/people.svg";
-import flagIcon from "@frontend/assets/icons/flag.svg";
+import { PURPOSE_OPTIONS as PURPOSES } from "@frontend/lib/purposeOptions.tsx";
 
 interface CheckOutPurposeSearch {
   personId?: string;
@@ -35,34 +31,6 @@ export const Route = createFileRoute("/_check-out/check-out-purpose")({
   }),
   component: CheckOutPurpose,
 });
-
-const PURPOSES = [
-  {
-    id: "volunteering",
-    title: "Volunteering",
-    icon: <img src={handHeartIcon} alt="" />,
-  },
-  {
-    id: "event",
-    title: "Event",
-    icon: <img src={eventIcon} alt="" />,
-  },
-  {
-    id: "guest-of-member",
-    title: "Guest of Member",
-    icon: <img src={peopleIcon} alt="" />,
-  },
-  {
-    id: "seed-library",
-    title: "Seed library",
-    icon: <img src={treeIcon} alt="" />,
-  },
-  {
-    id: "tour",
-    title: "Tour",
-    icon: <img src={flagIcon} alt="" />,
-  },
-];
 
 function CheckOutPurpose() {
   const navigate = useNavigate();
